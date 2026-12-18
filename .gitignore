@@ -8,3 +8,6 @@ backend/.venv/
 backend/cache/
 .DS_Store
 Thumbs.db
+
+# Rust
+backend-rs/target/

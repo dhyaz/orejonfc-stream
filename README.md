@@ -4,7 +4,9 @@ Overlay de transmisión **1920×1080 con fondo transparente** para OBS. Incluye
 marcador, clasificación en vivo, once inicial con equipaciones reales,
 estadísticas y eventos, con tipografía y relieve 3D propios de Orejona FC.
 
-No necesita build ni dependencias: HTML, CSS y JS estáticos.
+La interfaz (overlay, panel y datos) es HTML, CSS y JS estáticos sin build. El
+backend en vivo está reescrito en **Rust** (`backend-rs/`) para reducir CPU y
+consumo de memoria; `backend/server.py` se conserva como referencia Python.
 
 ---
 
@@ -21,25 +23,55 @@ No necesita build ni dependencias: HTML, CSS y JS estáticos.
 | `data-teams-1.js` · `data-teams-2.js` | 117 equipos y sus escudos. |
 | `data-kits.js` | Rutas de equipaciones DLS por equipo. |
 | `data-squads.js` | Plantillas, dorsales, formaciones y colores de respaldo. |
-| `backend/server.py` | Servidor de datos en vivo (Flashscore) + estáticos en el puerto 8124. |
-| `backend/vendor/flashscore-scraper/` | Scraper de Flashscore incluido en el proyecto. |
+| `backend-rs/` | Backend en vivo en **Rust** (recomendado): scraping Flashscore, API JSON, SSE, escudos y estáticos en el puerto 8124. |
+| `backend/server.py` | Backend Python de referencia (misma API y comportamiento) + estáticos. |
+| `backend/vendor/flashscore-scraper/` | Scraper de Flashscore incluido en el proyecto (usado por la referencia Python). |
 
 ---
 
 ## Uso rápido
 
-1. Arranca el servidor (datos en vivo incluidos):
+1. Arranca el backend (datos en vivo incluidos). La opción recomendada es Rust:
 
-   ```bash
+   ```powershell
+   cd backend-rs
+   cargo build --release
+   target\release\orejona-backend.exe
+   ```
+
+   El ejecutable sirve el proyecto en `http://127.0.0.1:8124` (busca `panel.html`
+   e `index.html` en el directorio actual o sus ancestros; se puede forzar con
+   `OREJONA_ROOT`). Si el enlace MSVC no está instalado, usa el toolchain GNU
+   con MinGW-w64 en el `PATH`:
+
+   ```powershell
+   rustup toolchain install stable-x86_64-pc-windows-gnu
+   $env:Path = "<ruta>\mingw64\bin;$env:Path"
+   $env:CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER = "gcc"
+   cargo +stable-x86_64-pc-windows-gnu build --release
+   ```
+
+   Alternativa Python (referencia):
+
+   ```powershell
    backend\.venv\Scripts\python.exe backend\server.py
    ```
 
    La primera vez crea el entorno e instala dependencias:
 
-   ```bash
+   ```powershell
    py -3.14 -m venv backend\.venv
    backend\.venv\Scripts\python.exe -m pip install -r backend\vendor\flashscore-scraper\requirements.txt
    ```
+
+   En Windows, Python necesita además `tzdata` para aplicar la zona
+   `Europe/Madrid` (sin él cae a UTC): `backend\.venv\Scripts\python.exe -m pip install tzdata`.
+   El backend Rust usa `Europe/Madrid` directamente.
+
+   Variables de entorno opcionales (mismos valores por defecto en ambos):
+   `PORT=8124`, `POLL_LIVE=12`, `POLL_MATCH=12`, `POLL_STATS=30`,
+   `POLL_STANDINGS=120`, `POLL_DETAILS=300`, `POLL_LINEUPS=30`,
+   `POLL_PSTATS=60`, `POLL_COMP_TABLE=600`.
 
 2. **OBS** → *Fuente de navegador* de **1920×1080**:
 
@@ -113,10 +145,11 @@ no afecta: la captura usa siempre el lienzo completo de 1920 × 1080.
 El repositorio se publica como sitio estático en **GitHub Pages**
 (`https://<usuario>.github.io/orejonfc-stream/`): el overlay, el panel y todos
 los datos/escudos/fuentes incluidos funcionan sin build. GitHub Pages no ejecuta
-Python, así que **el modo en directo necesita el backend local**:
+Python, así que **el modo en directo necesita el backend local** (Rust o la
+referencia Python):
 
-```bash
-backend\.venv\Scripts\python.exe backend\server.py
+```powershell
+backend-rs\target\release\orejona-backend.exe
 ```
 
 - Panel en Pages: `https://<usuario>.github.io/orejonfc-stream/panel.html`
@@ -166,7 +199,8 @@ El overlay escucha el canal **`orejona-overlay`** (lo usa `panel.html`):
 
 ### Backend en vivo
 
-`backend/server.py` sirve el overlay y el panel, y además:
+`backend-rs` (Rust) y `backend/server.py` (referencia Python) sirven el overlay
+y el panel, y además:
 
 - Sondea `matches/live` cada ~12 s y sigue el partido elegido (o el primero).
 - Pide detalle (`summary`, `statistics`) cada 12/30 s y clasificación cada 2 min.
