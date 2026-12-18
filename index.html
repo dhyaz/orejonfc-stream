@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Orejona FC · Overlay 16:9</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="overlay.css">
+</head>
+<body>
+<div id="stage">
+
+  <!-- ── fila superior ─────────────────────────────────────── -->
+  <section class="plate brand" style="--d:0" aria-label="Orejona FC">
+    <div class="brand-logo" id="brandLogo" aria-label="Orejona FC"></div>
+    <div class="brand-copy">
+      <div class="brand-word" id="brandWord" aria-hidden="true"></div>
+      <div class="brand-meta">
+        <span class="brand-sub">TEMPORADA 2026/27</span>
+        <span class="brand-live"><i></i> EN VIVO</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="scoreboard" style="--d:1" id="scoreboard" aria-label="Marcador">
+    <div class="sb-strip">
+      <span class="sb-comp" id="sbComp">LALIGA EA SPORTS · J14</span>
+      <span class="sb-live"><i></i> EN VIVO</span>
+      <span class="sb-date" id="sbDate">06 DIC 2026 · 21:00</span>
+    </div>
+    <div class="sb-main">
+      <div class="sb-team home">
+        <div class="crest-slot" id="homeCrest"></div>
+        <div class="sb-team-txt">
+          <div class="sb-name" id="homeName">BARCELONA</div>
+          <div class="sb-scorers" id="homeScorers">—</div>
+        </div>
+      </div>
+      <div class="sb-center">
+        <div class="sb-score">
+          <span id="scoreHome">2</span><i>:</i><span id="scoreAway">1</span>
+        </div>
+        <div class="sb-minute"><b id="sbMinute">67'</b><em id="sbPeriod">2ª PARTE</em></div>
+        <div class="sb-pens" id="sbPens" hidden></div>
+      </div>
+      <div class="sb-team away">
+        <div class="sb-team-txt">
+          <div class="sb-name" id="awayName">REAL MADRID</div>
+          <div class="sb-scorers" id="awayScorers">—</div>
+        </div>
+        <div class="crest-slot" id="awayCrest"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="plate comp" style="--d:2">
+    <div class="comp-copy">
+      <div class="eyebrow">COMPETICIÓN</div>
+      <div class="comp-name" id="compName">LALIGA EA SPORTS</div>
+      <div class="comp-meta" id="compMeta">JORNADA 14 · 06 DIC 2026</div>
+      <div class="comp-venue" id="compVenue">SPOTIFY CAMP NOU</div>
+    </div>
+    <div class="comp-mark" id="compMark" aria-hidden="true"></div>
+  </section>
+
+  <!-- ── clasificación ─────────────────────────────────────── -->
+  <aside class="panel standings" style="--d:3" aria-label="Clasificación en vivo">
+    <div class="panel-head">
+      <div class="ph-left">
+        <div class="eyebrow"><i class="live-dot"></i> CLASIFICACIÓN EN VIVO</div>
+        <div class="panel-title" id="tableComp">LALIGA EA SPORTS</div>
+      </div>
+      <div class="round-badge"><b id="tableRound">J14</b><span>2026/27</span></div>
+    </div>
+    <div class="tbl-head">
+      <span>#</span><span></span><span></span><span>EQUIPO</span><span>PJ</span><span>DG</span><span>PTS</span>
+    </div>
+    <div class="tbl-rows" id="standingsRows"></div>
+    <div class="panel-foot">
+      <span class="live"><i></i> ACTUALIZADO <b id="footMinute">67'</b></span>
+      <span id="tableCount">20 EQUIPOS</span>
+    </div>
+  </aside>
+
+  <!-- ── ventana de juego ──────────────────────────────────── -->
+  <div class="frame" style="--d:4" aria-hidden="true">
+    <svg class="frame-svg" viewBox="0 0 1016 572" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="frameLine" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#f1e4bd" stop-opacity=".34"/>
+          <stop offset=".38" stop-color="#f1e4bd" stop-opacity=".1"/>
+          <stop offset=".7" stop-color="#f1e4bd" stop-opacity=".08"/>
+          <stop offset="1" stop-color="#f1e4bd" stop-opacity=".24"/>
+        </linearGradient>
+        <filter id="frameBlur" x="-10%" y="-10%" width="120%" height="120%">
+          <feGaussianBlur stdDeviation="9"/>
+        </filter>
+      </defs>
+      <path d="M22 0H994L1016 22V550L994 572H22L0 550V22Z" fill="none"
+            stroke="rgba(0,0,0,.55)" stroke-width="18" filter="url(#frameBlur)"/>
+      <path d="M22 0H994L1016 22V550L994 572H22L0 550V22Z" fill="none"
+            transform="translate(0 3)" stroke="rgba(0,0,0,.5)" stroke-width="2.6"/>
+      <path d="M22 0H994L1016 22V550L994 572H22L0 550V22Z" fill="none"
+            transform="translate(0 -1)" stroke="rgba(255,247,220,.16)" stroke-width="1.1"/>
+      <path d="M22 0H994L1016 22V550L994 572H22L0 550V22Z" fill="none"
+            stroke="url(#frameLine)" stroke-width="1.4"/>
+    </svg>
+  </div>
+
+  <!-- ── once inicial ──────────────────────────────────────── -->
+  <aside class="panel lineup" style="--d:4" id="lineupPanel" aria-label="Once inicial">
+    <div class="ln-head">
+      <div class="ln-top">
+        <div class="eyebrow">ONCE INICIAL</div>
+        <div class="ln-switch" id="lnSwitch" aria-label="Equipo en pantalla">
+          <button type="button" data-side="home" aria-label="Ver local"><img id="switchHome" alt=""></button>
+          <button type="button" data-side="away" aria-label="Ver visitante"><img id="switchAway" alt=""></button>
+        </div>
+      </div>
+      <div class="ln-team" id="lnTeam">
+        <div class="ln-crest" id="lnCrest"></div>
+        <div class="ln-names">
+          <b id="lnName">BARCELONA</b>
+          <span id="lnSub">LOCAL · 4-3-3</span>
+        </div>
+        <div class="ln-xi" id="lnXi">XI</div>
+      </div>
+    </div>
+
+    <div class="pitch" id="pitch">
+      <svg class="pitch-lines" aria-hidden="true"></svg>
+      <div class="xi" id="xi"></div>
+    </div>
+
+    <div class="bench">
+      <div class="bench-head"><span>SUPLENTES</span><em id="benchCount">8</em></div>
+      <div class="bench-grid" id="benchGrid"></div>
+    </div>
+  </aside>
+
+  <!-- ── estadísticas ──────────────────────────────────────── -->
+  <section class="panel stats" style="--d:5" aria-label="Estadísticas del partido">
+    <div class="panel-head slim">
+      <div class="eyebrow"><i class="live-dot"></i> ESTADÍSTICAS</div>
+      <div class="head-mini"><span id="statHomeTag">BAR</span><i>·</i><span id="statAwayTag">RMA</span></div>
+    </div>
+    <div class="stat-list" id="statList"></div>
+  </section>
+
+  <!-- ── goles y eventos ───────────────────────────────────── -->
+  <section class="panel events" style="--d:5" aria-label="Goles y eventos">
+    <div class="panel-head slim">
+      <div class="eyebrow"><i class="live-dot"></i> GOLES Y EVENTOS</div>
+      <div class="head-mini" id="eventsCount">3 GOLES · 3 TARJETAS</div>
+    </div>
+    <div class="event-list" id="eventList"></div>
+  </section>
+
+</div>
+
+<script src="data-core.js"></script>
+<script src="data-teams-1.js"></script>
+<script src="data-teams-2.js"></script>
+<script src="data-kits.js"></script>
+<script src="data-squads.js"></script>
+<script src="overlay.js"></script>
+</body>
+</html>

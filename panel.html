@@ -1,0 +1,1179 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Orejona FC · Panel del overlay</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+  :root{
+    --ink:#070706;--ink-2:#0d0d0a;--ivory:#f1e4bd;
+    --soft:rgba(241,228,189,.78);--dim:rgba(241,228,189,.56);--dim-2:rgba(241,228,189,.36);
+    --line:rgba(241,228,189,.13);--line-2:rgba(241,228,189,.08);
+    --live:#d3483e;--ok:#8fc79c;
+    --script:"Kaushan Script",cursive;--ui:"Manrope","Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:
+      radial-gradient(110% 80% at 50% -10%,#16251b 0%,#0a1710 48%,var(--ink) 100%) fixed;
+    color:var(--ivory);font-family:var(--ui);
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:44px 32px 64px}
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;
+    padding-bottom:22px;border-bottom:1px solid var(--line)}
+  .kicker{display:flex;align-items:center;gap:9px;font-size:10px;font-weight:800;letter-spacing:.22em;color:var(--dim);text-transform:uppercase}
+  .kicker i{width:6px;height:6px;border-radius:50%;background:var(--live);box-shadow:0 0 9px rgba(211,72,62,.85)}
+  h1{font-family:var(--script);font-weight:400;font-size:52px;line-height:.98;margin:12px 0 0;letter-spacing:.005em}
+  .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:22px}
+  @media (max-width:980px){.grid{grid-template-columns:1fr 1fr}}
+  @media (max-width:680px){.grid{grid-template-columns:1fr}.wrap{padding:28px 18px 48px}h1{font-size:40px}}
+  .card{
+    background:
+      linear-gradient(158deg,rgba(255,247,220,.05),transparent 26%),
+      linear-gradient(158deg,rgba(20,19,14,.97),rgba(7,7,6,.99) 72%);
+    border:1px solid rgba(241,228,189,.14);
+    border-top-color:rgba(255,247,220,.2);
+    border-left-color:rgba(255,247,220,.14);
+    border-right-color:rgba(0,0,0,.5);
+    border-bottom-color:rgba(0,0,0,.72);
+    border-radius:16px;padding:18px 18px 20px;
+    box-shadow:
+      0 3px 0 -1px #1a160e,
+      0 6px 0 -2px #0d0b06,
+      0 9px 0 -3px #060503,
+      0 26px 50px -24px rgba(0,0,0,.9),
+      0 1px 0 rgba(255,247,220,.16) inset,
+      0 2px 1px rgba(255,247,220,.04) inset,
+      0 -1px 0 rgba(0,0,0,.7) inset;
+  }
+  .card h2{font-family:var(--script);font-weight:400;font-size:24px;margin:0 0 14px;line-height:1.1}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .row.one{grid-template-columns:1fr}
+  label{display:flex;flex-direction:column;gap:6px;min-width:0}
+  label>span{font-size:9px;font-weight:800;letter-spacing:.16em;color:var(--dim-2);text-transform:uppercase}
+  input,button{font-family:var(--ui);font-size:13px;color:var(--ivory)}
+  input{
+    width:100%;height:38px;padding:0 10px;border-radius:9px;
+    border:1px solid rgba(241,228,189,.18);background:rgba(241,228,189,.04);
+    outline:none;transition:border-color .15s,background .15s;
+  }
+  input[type=number]{appearance:textfield;-moz-appearance:textfield}
+  input[type=number]::-webkit-outer-spin-button,
+  input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  input:hover{border-color:rgba(241,228,189,.32)}
+  input:focus{border-color:rgba(241,228,189,.62);background:rgba(241,228,189,.07);box-shadow:0 0 0 3px rgba(241,228,189,.08)}
+  input::placeholder{color:rgba(241,228,189,.3)}
+  .scoreline{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+  .scoreline input{text-align:center;font-family:var(--script);font-size:25px;height:52px;padding:0}
+  .scoreline b{font-family:var(--script);font-weight:400;font-size:28px;color:var(--dim)}
+  .actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
+  button{
+    height:40px;padding:0 16px;border-radius:10px;cursor:pointer;
+    border:1px solid rgba(241,228,189,.22);background:rgba(241,228,189,.05);
+    font-weight:800;letter-spacing:.05em;transition:border-color .15s,background .15s,transform .1s;
+  }
+  button:hover{border-color:rgba(241,228,189,.4);background:rgba(241,228,189,.09)}
+  button:active{transform:translateY(1px)}
+  button:focus-visible{outline:2px solid rgba(241,228,189,.55);outline-offset:2px}
+  button.primary{background:var(--ivory);border-color:var(--ivory);color:#15130c}
+  button.primary:hover{background:#fff7dc;border-color:#fff7dc}
+  .status{display:inline-flex;align-items:center;gap:8px;margin-left:auto;font-size:10.5px;font-weight:800;letter-spacing:.1em;color:var(--dim);text-transform:uppercase}
+  .status i{width:7px;height:7px;border-radius:50%;background:rgba(241,228,189,.3)}
+  .status.on i{background:var(--ok);box-shadow:0 0 9px rgba(143,199,156,.75)}
+  .status.err i{background:var(--live);box-shadow:0 0 9px rgba(211,72,62,.7)}
+  *{scrollbar-width:thin;scrollbar-color:rgba(241,228,189,.24) rgba(241,228,189,.04)}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-track{background:rgba(241,228,189,.035)}
+  ::-webkit-scrollbar-thumb{
+    border:2px solid transparent;border-radius:99px;background-clip:padding-box;
+    background-color:rgba(241,228,189,.24);
+  }
+  ::-webkit-scrollbar-thumb:hover{background-color:rgba(241,228,189,.4)}
+  ::-webkit-scrollbar-corner{background:transparent}
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);opacity:0;pointer-events:none;
+    background:var(--ivory);color:#15130c;font-size:12px;font-weight:800;letter-spacing:.03em;
+    padding:11px 16px;border-radius:10px;box-shadow:0 14px 34px rgba(0,0,0,.55);
+    transition:opacity .18s,transform .18s;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ── selectores de equipo por escudos ───────────────────── */
+  .crest-picker{position:relative}
+  .crest-trigger{
+    width:100%;height:50px;padding:0 10px;border-radius:9px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:0;
+    border:1px solid rgba(241,228,189,.18);background:rgba(241,228,189,.04);
+    transition:border-color .15s,background .15s;
+  }
+  .crest-trigger:hover{border-color:rgba(241,228,189,.34);background:rgba(241,228,189,.06)}
+  .crest-trigger:focus-visible{outline:2px solid rgba(241,228,189,.55);outline-offset:2px}
+  .cp-slot{width:34px;height:34px;flex:none;display:flex;align-items:center;justify-content:center}
+  .crest-trigger .cp-slot{width:46px;height:46px}
+  .crest-trigger .cp-slot img{width:34px;height:34px}
+  .cp-slot img{width:30px;height:30px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+  .crest-picker.open .crest-trigger{border-color:rgba(241,228,189,.55);background:rgba(241,228,189,.07)}
+
+  .crest-menu{
+    position:absolute;left:-1px;right:-1px;top:calc(100% + 7px);z-index:40;
+    padding:8px;border-radius:12px;border:1px solid rgba(241,228,189,.2);
+    background:linear-gradient(158deg,#19170f,#0a0906 76%);
+    box-shadow:
+      0 3px 0 -1px #1a160e,
+      0 6px 0 -2px #0d0b06,
+      0 24px 44px -18px rgba(0,0,0,.92),
+      0 1px 0 rgba(255,247,220,.13) inset;
+    max-height:min(44vh,340px);overflow:auto;overscroll-behavior:contain;
+  }
+  .crest-menu[hidden]{display:none}
+  .crest-search{
+    position:sticky;top:-8px;z-index:2;margin:-8px -8px 8px;padding:8px;
+    background:linear-gradient(180deg,#19170f,#14120b);
+    border-bottom:1px solid rgba(241,228,189,.1);
+  }
+  .crest-search input{height:32px;border-radius:7px;font-size:12px;padding:0 10px}
+  .crest-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px}
+  .crest-opt{
+    height:54px;min-width:0;padding:0;border-radius:8px;cursor:pointer;
+    border:1px solid transparent;background:transparent;
+    display:flex;align-items:center;justify-content:center;
+    transition:background .12s,border-color .12s;
+  }
+  .crest-opt img{width:26px;height:26px;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+  .crest-opt:hover{background:rgba(241,228,189,.08);border-color:rgba(241,228,189,.18)}
+  .crest-opt:focus-visible{outline:2px solid rgba(241,228,189,.55);outline-offset:-2px}
+  .crest-opt[aria-selected="true"]{background:rgba(241,228,189,.13);border-color:rgba(241,228,189,.42)}
+  .crest-groups{display:flex;flex-direction:column}
+  .crest-group{padding-top:10px}
+  .crest-group:first-child{padding-top:0}
+  .crest-group[hidden]{display:none}
+  .crest-group-head{
+    display:flex;align-items:center;gap:8px;padding:0 4px 6px;
+    border-bottom:1px solid rgba(241,228,189,.1);
+  }
+  .crest-group-head span{font-size:9px;font-weight:800;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+  .crest-group-head em{margin-left:auto;font-style:normal;font-size:9px;font-weight:800;color:var(--dim-2);letter-spacing:.06em}
+  .crest-group-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;padding-top:6px}
+  .crest-empty{padding:14px 8px;text-align:center;font-size:11px;color:var(--dim-2);letter-spacing:.1em}
+
+  .comp-picker .crest-trigger{height:38px}
+  .comp-picker .cp-slot{width:24px;height:24px}
+  .comp-picker .cp-slot img{width:24px;height:24px}
+  .comp-picker .crest-menu{left:-1px;right:auto;width:236px;max-width:calc(100vw - 56px)}
+  .comp-grid{grid-template-columns:repeat(4,1fr)}
+  .comp-grid .crest-opt{height:48px}
+  .comp-grid .crest-opt img{width:30px;height:30px}
+
+  /* ── desplegables 100 % CSS (sin select nativo) ──────────── */
+  .drop{position:relative}
+  .drop-trigger{
+    width:100%;height:38px;padding:0 30px 0 12px;border-radius:9px;cursor:pointer;
+    display:flex;align-items:center;border:1px solid rgba(241,228,189,.18);
+    background:rgba(241,228,189,.04);font-size:13px;color:var(--ivory);text-align:left;
+    transition:border-color .15s,background .15s;
+  }
+  .drop-trigger:hover{border-color:rgba(241,228,189,.32);background:rgba(241,228,189,.06)}
+  .drop-trigger:focus-visible{outline:none;border-color:rgba(241,228,189,.62);background:rgba(241,228,189,.07);box-shadow:0 0 0 3px rgba(241,228,189,.08)}
+  .drop.open .drop-trigger{border-color:rgba(241,228,189,.55);background:rgba(241,228,189,.07)}
+  .drop-caret{
+    position:absolute;right:13px;top:50%;width:6px;height:6px;margin-top:-4px;
+    border-right:1.5px solid var(--dim);border-bottom:1.5px solid var(--dim);
+    transform:rotate(45deg);transition:transform .16s,border-color .16s;pointer-events:none;
+  }
+  .drop.open .drop-caret{transform:rotate(-135deg);margin-top:-2px;border-color:var(--ivory)}
+  .drop-menu{
+    position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:40;
+    padding:6px;border-radius:12px;border:1px solid rgba(241,228,189,.2);
+    background:linear-gradient(158deg,#19170f,#0a0906 76%);
+    box-shadow:
+      0 3px 0 -1px #1a160e,
+      0 6px 0 -2px #0d0b06,
+      0 24px 44px -18px rgba(0,0,0,.92),
+      0 1px 0 rgba(255,247,220,.13) inset;
+    max-height:228px;overflow:auto;overscroll-behavior:contain;
+  }
+  .drop-menu[hidden]{display:none}
+  .drop-opt{
+    display:flex;width:100%;height:34px;align-items:center;
+    padding:0 10px;border:0;border-radius:8px;background:transparent;cursor:pointer;
+    font-size:12.5px;font-weight:600;color:var(--soft);
+    transition:background .12s,color .12s;
+  }
+  .drop-opt:hover{background:rgba(241,228,189,.09);color:var(--ivory)}
+  .drop-opt:focus-visible{outline:2px solid rgba(241,228,189,.55);outline-offset:-2px}
+  .drop-opt[aria-selected="true"]{background:rgba(241,228,189,.14);color:var(--ivory);font-weight:800}
+
+  /* ── en directo (backend Flashscore) ───────────────────── */
+  .live-card{grid-column:1/-1;padding-bottom:16px}
+  .live-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:12px;flex-wrap:wrap}
+  .live-head h2{margin:0}
+  .live-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .live-state{font-size:9px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+  .live-state b{color:var(--ok)}
+  .live-state.off b{color:var(--live)}
+  .live-mini{height:30px;padding:0 12px;font-size:10px;letter-spacing:.12em;border-radius:8px}
+  .live-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px}
+  .live-item{
+    display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;
+    height:56px;padding:0 12px;border-radius:10px;text-align:left;
+    border:1px solid rgba(241,228,189,.13);background:rgba(241,228,189,.035);
+  }
+  .live-item:hover{border-color:rgba(241,228,189,.36);background:rgba(241,228,189,.07)}
+  .live-item[aria-current="true"]{border-color:rgba(241,228,189,.6);background:rgba(241,228,189,.1);box-shadow:0 0 0 3px rgba(241,228,189,.07)}
+  .live-crests{display:flex;align-items:center}
+  .live-crests img{width:24px;height:24px;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.55))}
+  .live-crests img + img{margin-left:-6px}
+  .live-main{min-width:0;display:flex;flex-direction:column;gap:2px}
+  .live-comp{font-size:8.5px;font-weight:800;letter-spacing:.13em;color:var(--dim-2);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .live-teams{font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .live-score{font-family:var(--script);font-size:20px;line-height:1;text-align:right;white-space:nowrap}
+  .live-score small{display:block;font-family:var(--ui);font-size:9px;font-weight:800;color:var(--live);letter-spacing:.1em;margin-top:3px}
+  .live-empty{grid-column:1/-1;padding:16px;border:1px dashed rgba(241,228,189,.18);border-radius:10px;color:var(--dim);font-size:12px;text-align:center}
+  .live-detail{
+    margin:0 0 10px;padding:8px 12px;border-radius:9px;border:1px solid rgba(241,228,189,.12);
+    background:rgba(241,228,189,.035);font-size:10px;font-weight:800;letter-spacing:.1em;
+    color:var(--soft);text-transform:uppercase;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  }
+  .live-detail[hidden]{display:none}
+  .live-detail i{font-style:normal;color:rgba(241,228,189,.28)}
+  .live-detail b{color:var(--ivory);font-weight:800}
+  .live-detail em{font-style:normal;margin-left:auto;color:var(--dim)}
+  .live-detail em.on{color:var(--ok)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="kicker"><i></i> Orejona FC · Control en vivo</div>
+      <h1>Panel del overlay</h1>
+    </div>
+    <div class="status" id="status"><i></i><span id="statusText">Sin comprobar</span></div>
+  </header>
+
+  <main class="grid">
+    <section class="card live-card">
+      <div class="live-head">
+        <h2>En directo</h2>
+        <div class="live-tools">
+          <span class="live-state" id="liveState"><b>·</b> conectando…</span>
+          <button class="live-mini" id="autoBtn" type="button">Automático</button>
+          <button class="live-mini" id="pauseBtn" type="button">Pausar</button>
+        </div>
+      </div>
+      <div class="live-detail" id="liveDetail" hidden></div>
+      <div class="live-list" id="liveList">
+        <div class="live-empty">Buscando partidos en directo…</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Partido</h2>
+      <div class="row one">
+        <label><span>Equipo local</span>
+          <div class="crest-picker" id="homePick" data-value="barcelona">
+            <button type="button" class="crest-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Equipo local">
+              <span class="cp-slot"><img class="cp-club" alt=""></span>
+            </button>
+            <div class="crest-menu" hidden>
+              <div class="crest-search"><input type="search" placeholder="Buscar equipo" aria-label="Buscar equipo"></div>
+              <div class="crest-groups" role="listbox"></div>
+            </div>
+          </div>
+        </label>
+      </div>
+      <div class="row one" style="margin-top:12px">
+        <label><span>Equipo visitante</span>
+          <div class="crest-picker" id="awayPick" data-value="real-madrid">
+            <button type="button" class="crest-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Equipo visitante">
+              <span class="cp-slot"><img class="cp-club" alt=""></span>
+            </button>
+            <div class="crest-menu" hidden>
+              <div class="crest-search"><input type="search" placeholder="Buscar equipo" aria-label="Buscar equipo"></div>
+              <div class="crest-groups" role="listbox"></div>
+            </div>
+          </div>
+        </label>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <label><span>Competición</span>
+          <div class="crest-picker comp-picker" id="compPick" data-value="laliga">
+            <button type="button" class="crest-trigger comp-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Competición">
+              <span class="cp-slot"><img class="cp-comp" alt=""></span>
+            </button>
+            <div class="crest-menu comp-menu" hidden>
+              <div class="crest-grid comp-grid" role="listbox"></div>
+            </div>
+          </div>
+        </label>
+        <label><span>Jornada (vacío = fase)</span><input id="round" type="number" min="1" max="60" step="1" value="14" placeholder="—"></label>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <label><span>Fase (sin jornada)</span><input id="phase" type="text" placeholder="COPA DEL REY · OCTAVOS" maxlength="48"></label>
+        <label><span>Fase corta</span><input id="phaseShort" type="text" placeholder="OCTAVOS" maxlength="16"></label>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <label><span>Fecha</span><input id="date" type="text" value="06 DIC 2026"></label>
+        <label><span>Hora</span><input id="kickoff" type="text" value="21:00"></label>
+      </div>
+      <div class="row one" style="margin-top:12px">
+        <label><span>Estadio (opcional)</span><input id="venue" type="text" placeholder="Automático según el local"></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Marcador</h2>
+      <div class="scoreline">
+        <input id="sh" type="number" min="0" max="99" step="1" value="2" aria-label="Goles del local">
+        <b>:</b>
+        <input id="sa" type="number" min="0" max="99" step="1" value="1" aria-label="Goles del visitante">
+      </div>
+      <div class="row" style="margin-top:12px">
+        <label><span>Minuto</span><input id="minute" type="number" min="0" max="120" step="1" value="67"></label>
+        <label><span>Añadido</span><input id="added" type="number" min="0" max="20" step="1" value="0"></label>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <label><span>Estado</span>
+          <div class="drop" id="statusSel" data-value="LIVE">
+            <button type="button" class="drop-trigger" aria-haspopup="listbox" aria-expanded="false">
+              <span class="drop-label">En vivo</span><i class="drop-caret"></i>
+            </button>
+            <div class="drop-menu" role="listbox" hidden>
+              <button type="button" class="drop-opt" data-value="LIVE" role="option">En vivo</button>
+              <button type="button" class="drop-opt" data-value="HT" role="option">Descanso</button>
+              <button type="button" class="drop-opt" data-value="FT" role="option">Final</button>
+              <button type="button" class="drop-opt" data-value="ET" role="option">Prórroga</button>
+              <button type="button" class="drop-opt" data-value="PEN" role="option">Penaltis</button>
+            </div>
+          </div>
+        </label>
+        <label><span>Penaltis (4-3)</span><input id="pens" type="text" inputmode="numeric" placeholder="—"></label>
+      </div>
+      <div class="row one" style="margin-top:12px">
+        <label><span>Rotación automática (segundos)</span><input id="rotate" type="number" min="0" max="600" step="5" value="120"></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Vista</h2>
+      <div class="row one">
+        <label><span>Equipación local</span>
+          <div class="drop" id="kitHome" data-value="home">
+            <button type="button" class="drop-trigger" aria-haspopup="listbox" aria-expanded="false">
+              <span class="drop-label">Local</span><i class="drop-caret"></i>
+            </button>
+            <div class="drop-menu" role="listbox" hidden>
+              <button type="button" class="drop-opt" data-value="home" role="option">Local</button>
+              <button type="button" class="drop-opt" data-value="away" role="option">Visitante</button>
+              <button type="button" class="drop-opt" data-value="third" role="option">Tercera</button>
+            </div>
+          </div>
+        </label>
+      </div>
+      <div class="row one" style="margin-top:12px">
+        <label><span>Equipación visitante</span>
+          <div class="drop" id="kitAway" data-value="away">
+            <button type="button" class="drop-trigger" aria-haspopup="listbox" aria-expanded="false">
+              <span class="drop-label">Visitante</span><i class="drop-caret"></i>
+            </button>
+            <div class="drop-menu" role="listbox" hidden>
+              <button type="button" class="drop-opt" data-value="home" role="option">Local</button>
+              <button type="button" class="drop-opt" data-value="away" role="option">Visitante</button>
+              <button type="button" class="drop-opt" data-value="third" role="option">Tercera</button>
+            </div>
+          </div>
+        </label>
+      </div>
+      <div class="row one" style="margin-top:12px">
+        <label><span>Once visible</span>
+          <div class="drop" id="side" data-value="home">
+            <button type="button" class="drop-trigger" aria-haspopup="listbox" aria-expanded="false">
+              <span class="drop-label">Local</span><i class="drop-caret"></i>
+            </button>
+            <div class="drop-menu" role="listbox" hidden>
+              <button type="button" class="drop-opt" data-value="home" role="option">Local</button>
+              <button type="button" class="drop-opt" data-value="away" role="option">Visitante</button>
+            </div>
+          </div>
+        </label>
+      </div>
+    </section>
+  </main>
+
+  <footer class="actions">
+    <button class="primary" id="apply">Aplicar cambios</button>
+    <button id="rotateBtn">Rotar once</button>
+    <button id="open">Abrir overlay</button>
+    <button id="copy">Copiar URL de OBS</button>
+    <button id="ping">Probar conexión</button>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="data-core.js"></script>
+<script src="data-teams-1.js"></script>
+<script src="data-teams-2.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const D = window.OREGONA_DATA || {};
+  const TEAMS = (D.teams || []).slice().sort((a, b) => a.name.localeCompare(b.name, "es"));
+  const COMPS = D.comps || [];
+  const byId = Object.fromEntries(TEAMS.map(t => [t.id, t]));
+  const compMap = new Map(COMPS.map(c => [c.id, c]));
+
+  /* Backend en vivo: mismo origen si lo sirve server.py; en GitHub Pages
+     apunta al backend local (?api=… o localStorage). */
+  const API = (() => {
+    const qs = new URLSearchParams(location.search);
+    const raw = (qs.get("api") || "").trim().replace(/\/+$/, "");
+    if (raw) return raw;
+    try {
+      const saved = (localStorage.getItem("orejona.backend") || "").trim().replace(/\/+$/, "");
+      if (saved) return saved;
+    } catch (e) { /* sin almacenamiento */ }
+    if (location.protocol === "file:") return "http://127.0.0.1:8124";
+    if (!/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) return "http://127.0.0.1:8124";
+    return "";
+  })();
+  const assetUrl = u => {
+    const s = String(u || "");
+    return (API && s.startsWith("/api/")) ? API + s : s;
+  };
+
+  function hashStr(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return Math.abs(h);
+  }
+  function monogramSvg(team, fallbackId) {
+    const raw = team?.short || team?.name || fallbackId || "?";
+    const label = String(raw).replace(/[^A-Za-z0-9]/g, "").slice(0, 3).toUpperCase() || "?";
+    const hue = hashStr(team?.id || fallbackId || label) % 360;
+    const fs = label.length > 2 ? 19 : 22;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${hue},48%,36%)"/><stop offset="1" stop-color="hsl(${hue},48%,15%)"/></linearGradient></defs><circle cx="32" cy="32" r="29" fill="url(#g)" stroke="#f1e4bd" stroke-width="2.6"/><circle cx="32" cy="32" r="24" fill="none" stroke="rgba(241,228,189,.35)" stroke-width="1"/><text x="32" y="33" text-anchor="middle" dominant-baseline="central" font-family="Manrope,Segoe UI,Arial,sans-serif" font-weight="800" font-size="${fs}" fill="#f1e4bd" letter-spacing=".5">${label}</text></svg>`;
+  }
+  function monogramDataUri(team, fallbackId) {
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(monogramSvg(team, fallbackId));
+  }
+  function teamSrc(team, fallbackId) {
+    return (team && team.src) ? assetUrl(team.src) : monogramDataUri(team, fallbackId);
+  }
+  function setImgFallback(img, team, fallbackId) {
+    if (!img) return;
+    img.dataset.mono = monogramDataUri(team, fallbackId);
+    img.dataset.fb = "";
+    img.src = teamSrc(team, fallbackId);
+    if (img.dataset.wired === "1") return;
+    img.dataset.wired = "1";
+    img.addEventListener("error", () => {
+      if (img.dataset.fb === "1") return;
+      img.dataset.fb = "1";
+      img.src = img.dataset.mono;
+    });
+  }
+  function wireImages(root) {
+    if (!root) return;
+    root.querySelectorAll("img[data-mono]").forEach(img => {
+      if (img.dataset.wired === "1") return;
+      img.dataset.wired = "1";
+      img.addEventListener("error", () => {
+        if (img.dataset.fb === "1") return;
+        img.dataset.fb = "1";
+        img.src = img.dataset.mono;
+      });
+    });
+  }
+  function prettyId(id) {
+    return String(id || "").replace(/[-_]+/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+  }
+  const staticIds = new Set(TEAMS.map(t => t.id));
+  function registerTeam(t) {
+    if (!t || !t.id) return null;
+    let cur = byId[t.id];
+    if (!cur) {
+      cur = {
+        id: t.id,
+        name: t.name || prettyId(t.id),
+        short: t.short || String(t.name || t.id).replace(/[^A-Za-z0-9]/g, "").slice(0, 3).toUpperCase(),
+        src: t.src || "",
+        leagues: [],
+        _auto: !t.name,
+        _adHoc: !staticIds.has(t.id)
+      };
+      byId[t.id] = cur;
+    } else {
+      if (t.name && (cur._auto || !cur.name || cur.name === cur.id)) {
+        cur.name = t.name;
+        if (t.name !== prettyId(t.id)) cur._auto = false;
+      }
+      if (t.short && !cur.short) cur.short = t.short;
+      if (t.src && !cur.src) cur.src = t.src;
+    }
+    if (cur._adHoc) Object.values(pickers).forEach(p => { if (p && p.addTeam) p.addTeam(cur); });
+    return cur;
+  }
+  function registerComp(c) {
+    if (!c || !c.id) return null;
+    let cur = compMap.get(c.id);
+    if (!cur) {
+      cur = { id: c.id, name: c.name || prettyId(c.id), src: c.src || c.logo || "" };
+      compMap.set(c.id, cur);
+      if (compPicker && compPicker.addComp) compPicker.addComp(cur);
+    } else {
+      let touched = false;
+      if (c.name && (!cur.name || cur.name === cur.id)) { cur.name = c.name; touched = true; }
+      if ((c.src || c.logo) && !cur.src) { cur.src = c.src || c.logo; touched = true; }
+      if (touched && compPicker && compPicker.addComp) compPicker.addComp(cur);
+    }
+    return cur;
+  }
+
+  /* selectores de equipo con escudos */
+  const pickers = {};
+  const pickerList = () => Object.values(pickers);
+  const closePickers = except => pickerList().forEach(p => { if (p !== except) p.close(); });
+  let compId = "laliga";
+
+  const GROUP_ORDER = ["laliga", "premier", "seriea", "bundesliga", "ligue1", "champions", "europa", "conference"];
+
+  function buildPicker(hostId, def) {
+    const host = $(hostId);
+    const trigger = host.querySelector(".crest-trigger");
+    const menu = host.querySelector(".crest-menu");
+    const groupsBox = host.querySelector(".crest-groups");
+    const search = host.querySelector(".crest-search input");
+    const club = trigger.querySelector(".cp-club");
+    const opts = [];
+    const groups = [];
+
+    /* Un bloque por liga: el club solo aporta su escudo. */
+    const buckets = new Map();
+    TEAMS.forEach(t => {
+      const lid = (t.leagues || [])[0] || "otros";
+      if (!buckets.has(lid)) buckets.set(lid, []);
+      buckets.get(lid).push(t);
+    });
+    const ordered = [...buckets.keys()].sort((a, b) => {
+      const ia = GROUP_ORDER.indexOf(a), ib = GROUP_ORDER.indexOf(b);
+      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+    });
+
+    ordered.forEach(lid => {
+      const comp = COMPS.find(c => c.id === lid) || null;
+      const title = comp ? comp.name : "Otras ligas";
+      const items = buckets.get(lid);
+
+      const group = document.createElement("div");
+      group.className = "crest-group";
+      group.dataset.group = lid;
+
+      const head = document.createElement("div");
+      head.className = "crest-group-head";
+      const label = document.createElement("span");
+      label.textContent = title;
+      const count = document.createElement("em");
+      head.append(label, count);
+      group.appendChild(head);
+
+      const grid = document.createElement("div");
+      grid.className = "crest-group-grid";
+      grid.setAttribute("role", "group");
+      grid.setAttribute("aria-label", title);
+      group.appendChild(grid);
+
+      const gOpts = [];
+      items.forEach(t => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "crest-opt";
+        b.dataset.id = t.id;
+        b.dataset.search = t.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+        b.title = t.name;
+        b.setAttribute("role", "option");
+        const ic = document.createElement("img");
+        ic.className = "cp-club"; ic.alt = ""; ic.loading = "lazy"; ic.decoding = "async";
+        setImgFallback(ic, t, t.id);
+        b.appendChild(ic);
+        b.addEventListener("click", () => { set(t.id); close(); trigger.focus(); });
+        grid.appendChild(b);
+        opts.push(b);
+        gOpts.push(b);
+      });
+      count.textContent = items.length;
+      groupsBox.appendChild(group);
+      groups.push({ el: group, count, opts: gOpts, total: gOpts.length });
+    });
+
+    /* Grupo dinámico para clubes ad-hoc que llegan del backend en directo. */
+    const dynGroup = document.createElement("div");
+    dynGroup.className = "crest-group";
+    dynGroup.dataset.group = "directo";
+    dynGroup.hidden = true;
+    const dynHead = document.createElement("div");
+    dynHead.className = "crest-group-head";
+    const dynLabel = document.createElement("span");
+    dynLabel.textContent = "En directo";
+    const dynCount = document.createElement("em");
+    dynCount.textContent = "0";
+    dynHead.append(dynLabel, dynCount);
+    dynGroup.appendChild(dynHead);
+    const dynGrid = document.createElement("div");
+    dynGrid.className = "crest-group-grid";
+    dynGrid.setAttribute("role", "group");
+    dynGrid.setAttribute("aria-label", "En directo");
+    dynGroup.appendChild(dynGrid);
+    groupsBox.appendChild(dynGroup);
+    const dynOpts = [];
+    const dynMap = new Map();
+    const dynEntry = { el: dynGroup, count: dynCount, opts: dynOpts, total: 0 };
+    groups.push(dynEntry);
+
+    const empty = document.createElement("div");
+    empty.className = "crest-empty";
+    empty.textContent = "SIN RESULTADOS";
+    empty.hidden = true;
+    groupsBox.appendChild(empty);
+
+    function addTeam(t) {
+      if (!t || !t.id) return;
+      let b = dynMap.get(t.id);
+      if (b) {
+        b.title = t.name;
+        b.dataset.search = t.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+        setImgFallback(b.querySelector("img"), t, t.id);
+        return;
+      }
+      b = document.createElement("button");
+      b.type = "button";
+      b.className = "crest-opt";
+      b.dataset.id = t.id;
+      b.dataset.search = t.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+      b.title = t.name;
+      b.setAttribute("role", "option");
+      const ic = document.createElement("img");
+      ic.className = "cp-club"; ic.alt = ""; ic.loading = "lazy"; ic.decoding = "async";
+      setImgFallback(ic, t, t.id);
+      b.appendChild(ic);
+      b.addEventListener("click", () => { set(t.id); close(); trigger.focus(); });
+      dynGrid.appendChild(b);
+      dynOpts.push(b);
+      dynMap.set(t.id, b);
+      dynEntry.total = dynOpts.length;
+      dynCount.textContent = String(dynEntry.total);
+      dynGroup.hidden = false;
+      if (search.value) filter(search.value);
+    }
+
+    function set(id) {
+      let t = byId[id];
+      if (!t) t = registerTeam({ id });
+      if (!t) return;
+      host.dataset.value = id;
+      setImgFallback(club, t, id);
+      club.alt = t.name;
+      opts.forEach(o => o.setAttribute("aria-selected", o.dataset.id === id ? "true" : "false"));
+      dynOpts.forEach(o => o.setAttribute("aria-selected", o.dataset.id === id ? "true" : "false"));
+    }
+    function close() {
+      if (menu.hidden) return;
+      menu.hidden = true;
+      host.classList.remove("open");
+      trigger.setAttribute("aria-expanded", "false");
+    }
+    function open() {
+      closePickers(api);
+      menu.hidden = false;
+      host.classList.add("open");
+      trigger.setAttribute("aria-expanded", "true");
+      if (search.value) { search.value = ""; filter(""); }
+      menu.scrollTop = 0;
+      setTimeout(() => search.focus({ preventScroll: true }), 0);
+    }
+    function filter(q) {
+      const s = q.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+      let shown = 0;
+      groups.forEach(g => {
+        let hits = 0;
+        g.opts.forEach(o => {
+          const hit = !s || o.dataset.search.includes(s);
+          o.hidden = !hit;
+          if (hit) hits++;
+        });
+        g.el.hidden = hits === 0;
+        g.count.textContent = s ? hits : g.total;
+        shown += hits;
+      });
+      empty.hidden = shown > 0;
+    }
+
+    trigger.addEventListener("click", () => menu.hidden ? open() : close());
+    trigger.addEventListener("keydown", e => {
+      if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
+      if (e.key === "Escape") close();
+    });
+    menu.addEventListener("keydown", e => { if (e.key === "Escape") { e.preventDefault(); close(); trigger.focus(); } });
+    search.addEventListener("input", () => filter(search.value));
+
+    const api = { set, close, open, addTeam, get value() { return host.dataset.value; } };
+    set(def);
+    return api;
+  }
+
+  pickers.home = buildPicker("homePick", "barcelona");
+  pickers.away = buildPicker("awayPick", "real-madrid");
+
+  const compPicker = (() => {
+    const host = $("compPick");
+    const trigger = host.querySelector(".crest-trigger");
+    const menu = host.querySelector(".crest-menu");
+    const grid = host.querySelector(".crest-grid");
+    const icon = trigger.querySelector(".cp-comp");
+    const opts = [];
+    const optMap = new Map();
+
+    function compIconObj(c) {
+      return { id: c.id, name: c.name || c.id, short: (c.name || c.id).replace(/[^A-Za-z0-9]/g, "").slice(0, 3).toUpperCase(), src: c.src || "" };
+    }
+    function addComp(c) {
+      if (!c || !c.id) return;
+      let b = optMap.get(c.id);
+      if (!b) {
+        b = document.createElement("button");
+        b.type = "button";
+        b.className = "crest-opt";
+        b.dataset.id = c.id;
+        b.setAttribute("role", "option");
+        const im = document.createElement("img");
+        im.alt = ""; im.loading = "lazy"; im.decoding = "async";
+        b.appendChild(im);
+        b.addEventListener("click", () => { set(c.id); close(); trigger.focus(); });
+        grid.appendChild(b);
+        opts.push(b);
+        optMap.set(c.id, b);
+      }
+      b.title = c.name;
+      setImgFallback(b.querySelector("img"), compIconObj(c), c.id);
+    }
+
+    COMPS.filter(c => c.src).forEach(addComp);
+
+    function set(id) {
+      let c = compMap.get(id);
+      if (!c) c = registerComp({ id, name: prettyId(id) });
+      if (!c) return;
+      compId = id;
+      host.dataset.value = id;
+      setImgFallback(icon, compIconObj(c), id);
+      icon.alt = c.name;
+      opts.forEach(o => o.setAttribute("aria-selected", o.dataset.id === id ? "true" : "false"));
+    }
+    function close() {
+      if (menu.hidden) return;
+      menu.hidden = true;
+      host.classList.remove("open");
+      trigger.setAttribute("aria-expanded", "false");
+    }
+    function open() {
+      closePickers();
+      menu.hidden = false;
+      host.classList.add("open");
+      trigger.setAttribute("aria-expanded", "true");
+      menu.scrollTop = 0;
+    }
+
+    trigger.addEventListener("click", () => menu.hidden ? open() : close());
+    trigger.addEventListener("keydown", e => {
+      if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
+      if (e.key === "Escape") close();
+    });
+    menu.addEventListener("keydown", e => { if (e.key === "Escape") { e.preventDefault(); close(); trigger.focus(); } });
+
+    set("laliga");
+    return { set, close, open, addComp, get value() { return compId; } };
+  })();
+
+  document.addEventListener("pointerdown", e => {
+    if (!e.target.closest(".crest-picker")) closePickers();
+    if (!e.target.closest(".drop")) closeDrops();
+  });
+
+  /* desplegables simples, también 100 % CSS */
+  const drops = {};
+  const dropList = () => Object.values(drops);
+  function closeDrops(except) { dropList().forEach(d => { if (d !== except) d.close(); }); }
+
+  function buildDrop(hostId) {
+    const host = $(hostId);
+    const trigger = host.querySelector(".drop-trigger");
+    const menu = host.querySelector(".drop-menu");
+    const label = trigger.querySelector(".drop-label");
+    const opts = [...menu.querySelectorAll(".drop-opt")];
+
+    function set(v) {
+      const o = opts.find(x => x.dataset.value === v) || opts[0];
+      if (!o) return;
+      host.dataset.value = o.dataset.value;
+      label.textContent = o.textContent.trim();
+      opts.forEach(x => x.setAttribute("aria-selected", x === o ? "true" : "false"));
+    }
+    function close() {
+      if (menu.hidden) return;
+      menu.hidden = true;
+      host.classList.remove("open");
+      trigger.setAttribute("aria-expanded", "false");
+    }
+    function open() {
+      closeDrops(api);
+      closePickers();
+      menu.hidden = false;
+      host.classList.add("open");
+      trigger.setAttribute("aria-expanded", "true");
+    }
+
+    opts.forEach(o => o.addEventListener("click", () => { set(o.dataset.value); close(); trigger.focus(); }));
+    trigger.addEventListener("click", () => menu.hidden ? open() : close());
+    trigger.addEventListener("keydown", e => {
+      if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
+      if (e.key === "Escape") close();
+    });
+    menu.addEventListener("keydown", e => { if (e.key === "Escape") { e.preventDefault(); close(); trigger.focus(); } });
+
+    set(host.dataset.value);
+    const api = { set, close, open, get value() { return host.dataset.value; } };
+    return api;
+  }
+  ["statusSel", "kitHome", "kitAway", "side"].forEach(id => { drops[id] = buildDrop(id); });
+
+  const toast = (msg) => {
+    const el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove("show"), 1800);
+  };
+  const setStatus = (mode, text) => {
+    $("status").className = "status" + (mode ? " " + mode : "");
+    $("statusText").textContent = text;
+  };
+
+  const number = (el, def = 0) => {
+    const v = parseInt(el.value, 10);
+    return Number.isFinite(v) ? v : def;
+  };
+  const trimmed = el => el.value.trim();
+
+  function payload() {
+    const homeId = pickers.home.value, awayId = pickers.away.value, cid = compPicker.value;
+    const homeTeam = byId[homeId], awayTeam = byId[awayId], comp = compMap.get(cid);
+    const roundRaw = trimmed($("round"));
+    const roundVal = roundRaw === "" ? null : (parseInt(roundRaw, 10) || null);
+    const p = {
+      home: homeId,
+      away: awayId,
+      homeName: homeTeam?.name || prettyId(homeId),
+      awayName: awayTeam?.name || prettyId(awayId),
+      comp: cid,
+      compName: comp?.name || prettyId(cid),
+      compLogo: comp?.src || "",
+      round: roundVal,
+      phase: trimmed($("phase")).toUpperCase(),
+      phaseShort: trimmed($("phaseShort")).toUpperCase(),
+      date: trimmed($("date")).toUpperCase(),
+      kickoff: trimmed($("kickoff")),
+      score: [number($("sh"), 0), number($("sa"), 0)],
+      minute: number($("minute"), 0),
+      added: number($("added"), 0),
+      status: drops.statusSel.value,
+      pens: trimmed($("pens")) || null,
+      kitHome: drops.kitHome.value,
+      kitAway: drops.kitAway.value,
+      side: drops.side.value,
+      rotate: number($("rotate"), 120),
+      live: false
+    };
+    const venue = trimmed($("venue"));
+    if (venue) p.venue = venue;
+    return p;
+  }
+
+  function query() {
+    const p = payload();
+    const q = new URLSearchParams();
+    q.set("home", p.home);
+    q.set("away", p.away);
+    q.set("comp", p.comp);
+    q.set("compName", p.compName);
+    if (p.compLogo) q.set("compLogo", p.compLogo);
+    q.set("round", p.round == null ? "" : p.round);
+    if (p.phase) q.set("phase", p.phase);
+    if (p.phaseShort) q.set("phaseShort", p.phaseShort);
+    q.set("date", p.date);
+    q.set("kickoff", p.kickoff);
+    q.set("score", p.score.join("-"));
+    q.set("min", p.minute);
+    if (p.added) q.set("added", p.added);
+    q.set("status", p.status);
+    if (p.pens) q.set("pens", p.pens);
+    q.set("kitHome", p.kitHome);
+    q.set("kitAway", p.kitAway);
+    q.set("side", drops.side.value);
+    q.set("rotate", number($("rotate"), 120));
+    if (p.venue) q.set("venue", p.venue);
+    if (API) { q.set("backend", API); q.set("api", API); }
+    return q;
+  }
+
+  let bc = null;
+  try { bc = new BroadcastChannel("orejona-overlay"); } catch (e) { bc = null; }
+  const send = (type, extra = {}) => {
+    if (!bc) return false;
+    bc.postMessage(Object.assign({ type }, extra));
+    return true;
+  };
+  if (bc) {
+    bc.onmessage = e => {
+      const d = e.data || {};
+      if (d.type === "orejona:pong") {
+        setStatus("on", "Overlay conectado");
+        if (d.state) fillFromState(d.state);
+      }
+    };
+  }
+  function fillFromState(s) {
+    if (!s || typeof s !== "object") return;
+    const teamList = Array.isArray(s.teams) ? s.teams : [];
+    teamList.forEach(t => registerTeam(t));
+    ["home", "away"].forEach(side => {
+      const id = s[side];
+      if (!id) return;
+      if (!byId[id]) {
+        const fromList = teamList.find(t => t && t.id === id);
+        registerTeam({
+          id,
+          name: s[side + "Name"] || fromList?.name || "",
+          short: fromList?.short || "",
+          src: fromList?.src || ""
+        });
+      }
+      pickers[side].set(id);
+    });
+    if (s.comp) {
+      registerComp({ id: s.comp, name: s.compName, src: s.compLogo });
+      compPicker.set(s.comp);
+    }
+    $("round").value = s.round != null && s.round !== "" ? s.round : "";
+    $("phase").value = s.phase || "";
+    $("phaseShort").value = s.phaseShort || "";
+    if (s.date) $("date").value = s.date;
+    if (s.kickoff) $("kickoff").value = s.kickoff;
+    if (s.venue !== undefined) $("venue").value = s.venue || "";
+    if (s.score) { $("sh").value = s.score[0]; $("sa").value = s.score[1]; }
+    if (s.minute != null) $("minute").value = s.minute;
+    if (s.added != null) $("added").value = s.added;
+    if (s.status) drops.statusSel.set(s.status);
+    $("pens").value = s.pens ? (Array.isArray(s.pens) ? s.pens.join("-") : String(s.pens)) : "";
+    if (s.kitHome) drops.kitHome.set(s.kitHome);
+    if (s.kitAway) drops.kitAway.set(s.kitAway);
+    if (s.side) drops.side.set(s.side);
+    if (s.rotate != null) $("rotate").value = s.rotate;
+  }
+
+  $("apply").addEventListener("click", async () => {
+    if (liveOn) {
+      try {
+        await liveFetch("/api/select", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pause: true })
+        });
+      } catch (e) { /* el overlay queda manual igualmente */ }
+    }
+    const ok = send("orejona:update", { payload: payload() });
+    if (!ok) { setStatus("err", "Sin BroadcastChannel"); toast("Abre el overlay y usa la URL de OBS"); return; }
+    setStatus("on", "Cambios enviados");
+    toast("Overlay actualizado · control manual");
+    renderLiveDetail(null);
+  });
+  $("rotateBtn").addEventListener("click", () => {
+    send("orejona:rotate");
+    toast("Once rotado");
+  });
+  $("open").addEventListener("click", () => {
+    const url = "index.html?bg=1&" + query().toString();
+    window.open(url, "orejona-overlay-preview");
+    setStatus("", "Abriendo overlay…");
+    setTimeout(() => send("orejona:ping"), 900);
+  });
+  $("copy").addEventListener("click", async () => {
+    const url = new URL("index.html?" + query().toString(), location.href).href;
+    try {
+      await navigator.clipboard.writeText(url);
+      toast("URL copiada · pégala en OBS");
+      setStatus("on", "URL lista para OBS");
+    } catch (e) {
+      prompt("Copia esta URL en la fuente de navegador de OBS:", url);
+    }
+  });
+  $("ping").addEventListener("click", () => {
+    if (!send("orejona:ping")) { setStatus("err", "Sin BroadcastChannel"); return; }
+    setStatus("", "Comprobando…");
+    setTimeout(() => {
+      if (!$("status").classList.contains("on")) setStatus("err", "Overlay no encontrado");
+    }, 1200);
+  });
+
+  /* ── en directo: backend Flashscore ─────────────────────── */
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  let liveOn = false;
+
+  function liveBadge(n, off) {
+    const el = $("liveState");
+    el.className = "live-state" + (off ? " off" : "");
+    el.innerHTML = off ? "<b>Sin backend</b> · abre el panel en el puerto 8124"
+      : `<b>${n}</b> partido${n === 1 ? "" : "s"} en directo`;
+  }
+
+  function liveCrestImg(m, side) {
+    const t = m[side] || {};
+    const id = t.overlayId || t.flashscore_id || t.name || side;
+    const obj = { id, name: t.name || side, short: t.short || String(t.name || side).replace(/[^A-Za-z0-9]/g, "").slice(0, 3).toUpperCase(), src: t.logo || "" };
+    return `<img src="${esc(teamSrc(obj, id))}" data-mono="${esc(monogramDataUri(obj, id))}" alt="">`;
+  }
+  function liveStatusLabel(st) {
+    const s = String(st || "").toUpperCase();
+    if (s === "PRE") return "PROGRAMADO";
+    if (s === "HT") return "DESCANSO";
+    if (s === "FT") return "FINAL";
+    if (s === "ET") return "PRÓRROGA";
+    if (s === "PEN" || s === "PENS") return "PENALTIS";
+    return "EN VIVO";
+  }
+  function renderLiveDetail(st) {
+    const box = $("liveDetail");
+    if (!box) return;
+    if (!st || !st.home) { box.hidden = true; box.innerHTML = ""; return; }
+    const parts = [];
+    parts.push(`<b>${esc((compMap.get(st.comp)?.name || st.compName || "Competición"))}</b>`);
+    if (st.phase) parts.push(esc(st.phase));
+    else if (st.round != null && st.round !== "") parts.push(`JORNADA ${esc(st.round)}`);
+    parts.push(esc(st.venue || "SEDE POR CONFIRMAR"));
+    if (st.date) parts.push(esc(`${st.date}${st.kickoff ? " · " + st.kickoff : ""}`));
+    const stLabel = liveStatusLabel(st.status);
+    box.innerHTML = parts.join("<i>·</i>") + `<em class="${st.status === "LIVE" ? "on" : ""}">${esc(stLabel)}</em>`;
+    box.hidden = false;
+  }
+  function renderLive(data) {
+    liveOn = true;
+    const list = data.matches || [];
+    liveBadge(list.length, false);
+    if (!list.length) {
+      $("liveList").innerHTML = `<div class="live-empty">No hay partidos en directo ahora mismo. El overlay sigue funcionando en modo manual.</div>`;
+      renderLiveDetail(null);
+      return;
+    }
+    $("liveList").innerHTML = list.slice(0, 8).map(m => {
+      const min = `${m.minute}${m.added > 0 ? "+" + m.added : ""}'`;
+      const on = m.id === data.selected;
+      const statusTxt = m.status === "LIVE" ? min : liveStatusLabel(m.status);
+      return `<button class="live-item" type="button" data-id="${esc(m.id)}" aria-current="${on}">
+        <span class="live-crests">${liveCrestImg(m, "home")}${liveCrestImg(m, "away")}</span>
+        <span class="live-main">
+          <span class="live-comp">${esc(m.compName || "Competición")}</span>
+          <span class="live-teams">${esc(m.home.name)} – ${esc(m.away.name)}</span>
+        </span>
+        <span class="live-score">${m.score[0]}–${m.score[1]}<small>${esc(statusTxt)}</small></span>
+      </button>`;
+    }).join("");
+    wireImages($("liveList"));
+    $("liveList").querySelectorAll(".live-item").forEach(btn => {
+      btn.addEventListener("click", () => followMatch(btn.dataset.id));
+    });
+  }
+
+  async function liveFetch(path, opts) {
+    const res = await fetch(API + path, Object.assign({ cache: "no-store" }, opts));
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    return res.json();
+  }
+
+  async function pollLive() {
+    try {
+      const data = await liveFetch("/api/live");
+      renderLive(data);
+      if (data.selected && !data.paused) {
+        try { renderLiveDetail(await liveFetch("/api/state")); }
+        catch (e) { renderLiveDetail(null); }
+      } else {
+        renderLiveDetail(null);
+      }
+    } catch (e) {
+      liveOn = false;
+      liveBadge(0, true);
+      renderLiveDetail(null);
+      if (!$("liveList").querySelector(".live-item")) {
+        $("liveList").innerHTML = `<div class="live-empty">Backend no disponible. Arranca <b>backend/server.py</b> y abre este panel desde <b>http://127.0.0.1:8124/panel.html</b>.</div>`;
+      }
+    }
+  }
+
+  async function followMatch(id) {
+    try {
+      await liveFetch("/api/select", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id })
+      });
+      let state = null;
+      for (let i = 0; i < 32; i++) {
+        try {
+          const st = await liveFetch("/api/state");
+          if (st && st.live && st.live.id === id) { state = st; break; }
+          if (!state) state = st;
+        } catch (e) { /* el tracker aún no ha generado el patch */ }
+        await new Promise(r => setTimeout(r, 400));
+      }
+      if (state) { fillFromState(state); renderLiveDetail(state); }
+      setStatus("on", "Siguiendo en directo");
+      toast("Partido enlazado al overlay");
+      pollLive();
+    } catch (e) {
+      setStatus("err", "Backend no disponible");
+    }
+  }
+
+  $("autoBtn").addEventListener("click", async () => {
+    try {
+      await liveFetch("/api/select", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ auto: true })
+      });
+      toast("Seguimiento automático");
+      pollLive();
+    } catch (e) { setStatus("err", "Backend no disponible"); }
+  });
+  $("pauseBtn").addEventListener("click", async () => {
+    try {
+      await liveFetch("/api/select", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pause: true })
+      });
+      toast("Seguimiento pausado · control manual");
+    } catch (e) { setStatus("err", "Backend no disponible"); }
+  });
+
+  pollLive();
+  setInterval(pollLive, 8000);
+
+  /* arranque: reflejar el estado real si el overlay ya está abierto */
+  [300, 1200, 2600, 5000].forEach(ms => setTimeout(() => send("orejona:ping"), ms));
+})();
+</script>
+</body>
+</html>
