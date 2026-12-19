@@ -225,8 +225,10 @@
   .live-item:hover{border-color:rgba(241,228,189,.36);background:rgba(241,228,189,.07)}
   .live-item[aria-current="true"]{border-color:rgba(241,228,189,.6);background:rgba(241,228,189,.1);box-shadow:0 0 0 3px rgba(241,228,189,.07)}
   .live-crests{display:flex;align-items:center}
+  .live-crest-wrap{display:inline-flex;width:24px;height:24px;align-items:center;justify-content:center;flex:none}
+  .live-crests .live-crest-wrap + .live-crest-wrap{margin-left:-6px}
   .live-crests img{width:24px;height:24px;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.55))}
-  .live-crests img + img{margin-left:-6px}
+  .live-crest-fallback{width:24px;height:24px;border-radius:50%;align-items:center;justify-content:center;font-size:8px;font-weight:800;letter-spacing:.02em;background:rgba(241,228,189,.14);color:var(--ivory);border:1px solid rgba(241,228,189,.2)}
   .live-main{min-width:0;display:flex;flex-direction:column;gap:2px}
   .live-comp{font-size:8.5px;font-weight:800;letter-spacing:.13em;color:var(--dim-2);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .live-teams{font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -250,186 +252,36 @@
   <header>
     <div>
       <div class="kicker"><i></i> Orejona FC · Control en vivo</div>
-      <h1>Panel del overlay</h1>
+      <h1>Elegir partido</h1>
     </div>
-    <div class="status" id="status"><i></i><span id="statusText">Sin comprobar</span></div>
+    <div class="status" id="status"><i></i><span id="statusText">Conectando…</span></div>
   </header>
 
   <main class="grid">
     <section class="card live-card">
       <div class="live-head">
-        <h2>En directo</h2>
+        <h2>Partidos disponibles</h2>
         <div class="live-tools">
           <span class="live-state" id="liveState"><b>·</b> conectando…</span>
           <button class="live-mini" id="autoBtn" type="button">Automático</button>
-          <button class="live-mini" id="pauseBtn" type="button">Pausar</button>
         </div>
       </div>
-      <div class="live-detail" id="liveDetail" hidden></div>
       <div class="live-list" id="liveList">
-        <div class="live-empty">Buscando partidos en directo…</div>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2>Partido</h2>
-      <div class="row one">
-        <label><span>Equipo local</span>
-          <div class="crest-picker" id="homePick" data-value="barcelona">
-            <button type="button" class="crest-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Equipo local">
-              <span class="cp-slot"><img class="cp-club" alt=""></span>
-            </button>
-            <div class="crest-menu" hidden>
-              <div class="crest-search"><input type="search" placeholder="Buscar equipo" aria-label="Buscar equipo"></div>
-              <div class="crest-groups" role="listbox"></div>
-            </div>
-          </div>
-        </label>
-      </div>
-      <div class="row one" style="margin-top:12px">
-        <label><span>Equipo visitante</span>
-          <div class="crest-picker" id="awayPick" data-value="real-madrid">
-            <button type="button" class="crest-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Equipo visitante">
-              <span class="cp-slot"><img class="cp-club" alt=""></span>
-            </button>
-            <div class="crest-menu" hidden>
-              <div class="crest-search"><input type="search" placeholder="Buscar equipo" aria-label="Buscar equipo"></div>
-              <div class="crest-groups" role="listbox"></div>
-            </div>
-          </div>
-        </label>
-      </div>
-      <div class="row" style="margin-top:12px">
-        <label><span>Competición</span>
-          <div class="crest-picker comp-picker" id="compPick" data-value="laliga">
-            <button type="button" class="crest-trigger comp-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Competición">
-              <span class="cp-slot"><img class="cp-comp" alt=""></span>
-            </button>
-            <div class="crest-menu comp-menu" hidden>
-              <div class="crest-grid comp-grid" role="listbox"></div>
-            </div>
-          </div>
-        </label>
-        <label><span>Jornada (vacío = fase)</span><input id="round" type="number" min="1" max="60" step="1" value="14" placeholder="—"></label>
-      </div>
-      <div class="row" style="margin-top:12px">
-        <label><span>Fase (sin jornada)</span><input id="phase" type="text" placeholder="COPA DEL REY · OCTAVOS" maxlength="48"></label>
-        <label><span>Fase corta</span><input id="phaseShort" type="text" placeholder="OCTAVOS" maxlength="16"></label>
-      </div>
-      <div class="row" style="margin-top:12px">
-        <label><span>Fecha</span><input id="date" type="text" value="06 DIC 2026"></label>
-        <label><span>Hora</span><input id="kickoff" type="text" value="21:00"></label>
-      </div>
-      <div class="row one" style="margin-top:12px">
-        <label><span>Estadio (opcional)</span><input id="venue" type="text" placeholder="Automático según el local"></label>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2>Marcador</h2>
-      <div class="scoreline">
-        <input id="sh" type="number" min="0" max="99" step="1" value="2" aria-label="Goles del local">
-        <b>:</b>
-        <input id="sa" type="number" min="0" max="99" step="1" value="1" aria-label="Goles del visitante">
-      </div>
-      <div class="row" style="margin-top:12px">
-        <label><span>Minuto</span><input id="minute" type="number" min="0" max="120" step="1" value="67"></label>
-        <label><span>Añadido</span><input id="added" type="number" min="0" max="20" step="1" value="0"></label>
-      </div>
-      <div class="row" style="margin-top:12px">
-        <label><span>Estado</span>
-          <div class="drop" id="statusSel" data-value="LIVE">
-            <button type="button" class="drop-trigger" aria-haspopup="listbox" aria-expanded="false">
-              <span class="drop-label">En vivo</span><i class="drop-caret"></i>
-            </button>
-            <div class="drop-menu" role="listbox" hidden>
-              <button type="button" class="drop-opt" data-value="LIVE" role="option">En vivo</button>
-              <button type="button" class="drop-opt" data-value="HT" role="option">Descanso</button>
-              <button type="button" class="drop-opt" data-value="FT" role="option">Final</button>
-              <button type="button" class="drop-opt" data-value="ET" role="option">Prórroga</button>
-              <button type="button" class="drop-opt" data-value="PEN" role="option">Penaltis</button>
-            </div>
-          </div>
-        </label>
-        <label><span>Penaltis (4-3)</span><input id="pens" type="text" inputmode="numeric" placeholder="—"></label>
-      </div>
-      <div class="row one" style="margin-top:12px">
-        <label><span>Rotación automática (segundos)</span><input id="rotate" type="number" min="0" max="600" step="5" value="120"></label>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2>Vista</h2>
-      <div class="row one">
-        <label><span>Equipación local</span>
-          <div class="drop" id="kitHome" data-value="home">
-            <button type="button" class="drop-trigger" aria-haspopup="listbox" aria-expanded="false">
-              <span class="drop-label">Local</span><i class="drop-caret"></i>
-            </button>
-            <div class="drop-menu" role="listbox" hidden>
-              <button type="button" class="drop-opt" data-value="home" role="option">Local</button>
-              <button type="button" class="drop-opt" data-value="away" role="option">Visitante</button>
-              <button type="button" class="drop-opt" data-value="third" role="option">Tercera</button>
-            </div>
-          </div>
-        </label>
-      </div>
-      <div class="row one" style="margin-top:12px">
-        <label><span>Equipación visitante</span>
-          <div class="drop" id="kitAway" data-value="away">
-            <button type="button" class="drop-trigger" aria-haspopup="listbox" aria-expanded="false">
-              <span class="drop-label">Visitante</span><i class="drop-caret"></i>
-            </button>
-            <div class="drop-menu" role="listbox" hidden>
-              <button type="button" class="drop-opt" data-value="home" role="option">Local</button>
-              <button type="button" class="drop-opt" data-value="away" role="option">Visitante</button>
-              <button type="button" class="drop-opt" data-value="third" role="option">Tercera</button>
-            </div>
-          </div>
-        </label>
-      </div>
-      <div class="row one" style="margin-top:12px">
-        <label><span>Once visible</span>
-          <div class="drop" id="side" data-value="home">
-            <button type="button" class="drop-trigger" aria-haspopup="listbox" aria-expanded="false">
-              <span class="drop-label">Local</span><i class="drop-caret"></i>
-            </button>
-            <div class="drop-menu" role="listbox" hidden>
-              <button type="button" class="drop-opt" data-value="home" role="option">Local</button>
-              <button type="button" class="drop-opt" data-value="away" role="option">Visitante</button>
-            </div>
-          </div>
-        </label>
+        <div class="live-empty">Buscando partidos…</div>
       </div>
     </section>
   </main>
-
-  <footer class="actions">
-    <button class="primary" id="apply">Aplicar cambios</button>
-    <button id="rotateBtn">Rotar once</button>
-    <button id="open">Abrir overlay</button>
-    <button id="copy">Copiar URL de OBS</button>
-    <button id="ping">Probar conexión</button>
-  </footer>
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="data-core.js"></script>
-<script src="data-teams-1.js"></script>
-<script src="data-teams-2.js"></script>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const D = window.OREGONA_DATA || {};
-  const TEAMS = (D.teams || []).slice().sort((a, b) => a.name.localeCompare(b.name, "es"));
-  const COMPS = D.comps || [];
-  const byId = Object.fromEntries(TEAMS.map(t => [t.id, t]));
-  const compMap = new Map(COMPS.map(c => [c.id, c]));
+  const qs = new URLSearchParams(location.search);
 
-  /* Backend en vivo: mismo origen si lo sirve server.py; en GitHub Pages
+  /* Backend en vivo: mismo origen si lo sirve el servidor; en GitHub Pages
      apunta al backend local (?api=… o localStorage). */
   const API = (() => {
-    const qs = new URLSearchParams(location.search);
     const raw = (qs.get("api") || "").trim().replace(/\/+$/, "");
     if (raw) return raw;
     try {
@@ -440,611 +292,38 @@
     if (!/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) return "http://127.0.0.1:8124";
     return "";
   })();
+
   const assetUrl = u => {
     const s = String(u || "");
     return (API && s.startsWith("/api/")) ? API + s : s;
   };
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  function hashStr(str) {
-    let h = 2166136261;
-    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
-    return Math.abs(h);
-  }
-  function monogramSvg(team, fallbackId) {
-    const raw = team?.short || team?.name || fallbackId || "?";
-    const label = String(raw).replace(/[^A-Za-z0-9]/g, "").slice(0, 3).toUpperCase() || "?";
-    const hue = hashStr(team?.id || fallbackId || label) % 360;
-    const fs = label.length > 2 ? 19 : 22;
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${hue},48%,36%)"/><stop offset="1" stop-color="hsl(${hue},48%,15%)"/></linearGradient></defs><circle cx="32" cy="32" r="29" fill="url(#g)" stroke="#f1e4bd" stroke-width="2.6"/><circle cx="32" cy="32" r="24" fill="none" stroke="rgba(241,228,189,.35)" stroke-width="1"/><text x="32" y="33" text-anchor="middle" dominant-baseline="central" font-family="Manrope,Segoe UI,Arial,sans-serif" font-weight="800" font-size="${fs}" fill="#f1e4bd" letter-spacing=".5">${label}</text></svg>`;
-  }
-  function monogramDataUri(team, fallbackId) {
-    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(monogramSvg(team, fallbackId));
-  }
-  function teamSrc(team, fallbackId) {
-    return (team && team.src) ? assetUrl(team.src) : monogramDataUri(team, fallbackId);
-  }
-  function setImgFallback(img, team, fallbackId) {
-    if (!img) return;
-    img.dataset.mono = monogramDataUri(team, fallbackId);
-    img.dataset.fb = "";
-    img.src = teamSrc(team, fallbackId);
-    if (img.dataset.wired === "1") return;
-    img.dataset.wired = "1";
-    img.addEventListener("error", () => {
-      if (img.dataset.fb === "1") return;
-      img.dataset.fb = "1";
-      img.src = img.dataset.mono;
-    });
-  }
-  function wireImages(root) {
-    if (!root) return;
-    root.querySelectorAll("img[data-mono]").forEach(img => {
-      if (img.dataset.wired === "1") return;
-      img.dataset.wired = "1";
-      img.addEventListener("error", () => {
-        if (img.dataset.fb === "1") return;
-        img.dataset.fb = "1";
-        img.src = img.dataset.mono;
-      });
-    });
-  }
-  function prettyId(id) {
-    return String(id || "").replace(/[-_]+/g, " ").replace(/\b\w/g, c => c.toUpperCase());
-  }
-  const staticIds = new Set(TEAMS.map(t => t.id));
-  function registerTeam(t) {
-    if (!t || !t.id) return null;
-    let cur = byId[t.id];
-    if (!cur) {
-      cur = {
-        id: t.id,
-        name: t.name || prettyId(t.id),
-        short: t.short || String(t.name || t.id).replace(/[^A-Za-z0-9]/g, "").slice(0, 3).toUpperCase(),
-        src: t.src || "",
-        leagues: [],
-        _auto: !t.name,
-        _adHoc: !staticIds.has(t.id)
-      };
-      byId[t.id] = cur;
-    } else {
-      if (t.name && (cur._auto || !cur.name || cur.name === cur.id)) {
-        cur.name = t.name;
-        if (t.name !== prettyId(t.id)) cur._auto = false;
-      }
-      if (t.short && !cur.short) cur.short = t.short;
-      if (t.src && !cur.src) cur.src = t.src;
-    }
-    if (cur._adHoc) Object.values(pickers).forEach(p => { if (p && p.addTeam) p.addTeam(cur); });
-    return cur;
-  }
-  function registerComp(c) {
-    if (!c || !c.id) return null;
-    let cur = compMap.get(c.id);
-    if (!cur) {
-      cur = { id: c.id, name: c.name || prettyId(c.id), src: c.src || c.logo || "" };
-      compMap.set(c.id, cur);
-      if (compPicker && compPicker.addComp) compPicker.addComp(cur);
-    } else {
-      let touched = false;
-      if (c.name && (!cur.name || cur.name === cur.id)) { cur.name = c.name; touched = true; }
-      if ((c.src || c.logo) && !cur.src) { cur.src = c.src || c.logo; touched = true; }
-      if (touched && compPicker && compPicker.addComp) compPicker.addComp(cur);
-    }
-    return cur;
-  }
+  let polling = false;
+  let toastTimer = 0;
 
-  /* selectores de equipo con escudos */
-  const pickers = {};
-  const pickerList = () => Object.values(pickers);
-  const closePickers = except => pickerList().forEach(p => { if (p !== except) p.close(); });
-  let compId = "laliga";
-
-  const GROUP_ORDER = ["laliga", "premier", "seriea", "bundesliga", "ligue1", "champions", "europa", "conference"];
-
-  function buildPicker(hostId, def) {
-    const host = $(hostId);
-    const trigger = host.querySelector(".crest-trigger");
-    const menu = host.querySelector(".crest-menu");
-    const groupsBox = host.querySelector(".crest-groups");
-    const search = host.querySelector(".crest-search input");
-    const club = trigger.querySelector(".cp-club");
-    const opts = [];
-    const groups = [];
-
-    /* Un bloque por liga: el club solo aporta su escudo. */
-    const buckets = new Map();
-    TEAMS.forEach(t => {
-      const lid = (t.leagues || [])[0] || "otros";
-      if (!buckets.has(lid)) buckets.set(lid, []);
-      buckets.get(lid).push(t);
-    });
-    const ordered = [...buckets.keys()].sort((a, b) => {
-      const ia = GROUP_ORDER.indexOf(a), ib = GROUP_ORDER.indexOf(b);
-      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
-    });
-
-    ordered.forEach(lid => {
-      const comp = COMPS.find(c => c.id === lid) || null;
-      const title = comp ? comp.name : "Otras ligas";
-      const items = buckets.get(lid);
-
-      const group = document.createElement("div");
-      group.className = "crest-group";
-      group.dataset.group = lid;
-
-      const head = document.createElement("div");
-      head.className = "crest-group-head";
-      const label = document.createElement("span");
-      label.textContent = title;
-      const count = document.createElement("em");
-      head.append(label, count);
-      group.appendChild(head);
-
-      const grid = document.createElement("div");
-      grid.className = "crest-group-grid";
-      grid.setAttribute("role", "group");
-      grid.setAttribute("aria-label", title);
-      group.appendChild(grid);
-
-      const gOpts = [];
-      items.forEach(t => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "crest-opt";
-        b.dataset.id = t.id;
-        b.dataset.search = t.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-        b.title = t.name;
-        b.setAttribute("role", "option");
-        const ic = document.createElement("img");
-        ic.className = "cp-club"; ic.alt = ""; ic.loading = "lazy"; ic.decoding = "async";
-        setImgFallback(ic, t, t.id);
-        b.appendChild(ic);
-        b.addEventListener("click", () => { set(t.id); close(); trigger.focus(); });
-        grid.appendChild(b);
-        opts.push(b);
-        gOpts.push(b);
-      });
-      count.textContent = items.length;
-      groupsBox.appendChild(group);
-      groups.push({ el: group, count, opts: gOpts, total: gOpts.length });
-    });
-
-    /* Grupo dinámico para clubes ad-hoc que llegan del backend en directo. */
-    const dynGroup = document.createElement("div");
-    dynGroup.className = "crest-group";
-    dynGroup.dataset.group = "directo";
-    dynGroup.hidden = true;
-    const dynHead = document.createElement("div");
-    dynHead.className = "crest-group-head";
-    const dynLabel = document.createElement("span");
-    dynLabel.textContent = "En directo";
-    const dynCount = document.createElement("em");
-    dynCount.textContent = "0";
-    dynHead.append(dynLabel, dynCount);
-    dynGroup.appendChild(dynHead);
-    const dynGrid = document.createElement("div");
-    dynGrid.className = "crest-group-grid";
-    dynGrid.setAttribute("role", "group");
-    dynGrid.setAttribute("aria-label", "En directo");
-    dynGroup.appendChild(dynGrid);
-    groupsBox.appendChild(dynGroup);
-    const dynOpts = [];
-    const dynMap = new Map();
-    const dynEntry = { el: dynGroup, count: dynCount, opts: dynOpts, total: 0 };
-    groups.push(dynEntry);
-
-    const empty = document.createElement("div");
-    empty.className = "crest-empty";
-    empty.textContent = "SIN RESULTADOS";
-    empty.hidden = true;
-    groupsBox.appendChild(empty);
-
-    function addTeam(t) {
-      if (!t || !t.id) return;
-      let b = dynMap.get(t.id);
-      if (b) {
-        b.title = t.name;
-        b.dataset.search = t.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-        setImgFallback(b.querySelector("img"), t, t.id);
-        return;
-      }
-      b = document.createElement("button");
-      b.type = "button";
-      b.className = "crest-opt";
-      b.dataset.id = t.id;
-      b.dataset.search = t.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-      b.title = t.name;
-      b.setAttribute("role", "option");
-      const ic = document.createElement("img");
-      ic.className = "cp-club"; ic.alt = ""; ic.loading = "lazy"; ic.decoding = "async";
-      setImgFallback(ic, t, t.id);
-      b.appendChild(ic);
-      b.addEventListener("click", () => { set(t.id); close(); trigger.focus(); });
-      dynGrid.appendChild(b);
-      dynOpts.push(b);
-      dynMap.set(t.id, b);
-      dynEntry.total = dynOpts.length;
-      dynCount.textContent = String(dynEntry.total);
-      dynGroup.hidden = false;
-      if (search.value) filter(search.value);
-    }
-
-    function set(id) {
-      let t = byId[id];
-      if (!t) t = registerTeam({ id });
-      if (!t) return;
-      host.dataset.value = id;
-      setImgFallback(club, t, id);
-      club.alt = t.name;
-      opts.forEach(o => o.setAttribute("aria-selected", o.dataset.id === id ? "true" : "false"));
-      dynOpts.forEach(o => o.setAttribute("aria-selected", o.dataset.id === id ? "true" : "false"));
-    }
-    function close() {
-      if (menu.hidden) return;
-      menu.hidden = true;
-      host.classList.remove("open");
-      trigger.setAttribute("aria-expanded", "false");
-    }
-    function open() {
-      closePickers(api);
-      menu.hidden = false;
-      host.classList.add("open");
-      trigger.setAttribute("aria-expanded", "true");
-      if (search.value) { search.value = ""; filter(""); }
-      menu.scrollTop = 0;
-      setTimeout(() => search.focus({ preventScroll: true }), 0);
-    }
-    function filter(q) {
-      const s = q.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
-      let shown = 0;
-      groups.forEach(g => {
-        let hits = 0;
-        g.opts.forEach(o => {
-          const hit = !s || o.dataset.search.includes(s);
-          o.hidden = !hit;
-          if (hit) hits++;
-        });
-        g.el.hidden = hits === 0;
-        g.count.textContent = s ? hits : g.total;
-        shown += hits;
-      });
-      empty.hidden = shown > 0;
-    }
-
-    trigger.addEventListener("click", () => menu.hidden ? open() : close());
-    trigger.addEventListener("keydown", e => {
-      if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
-      if (e.key === "Escape") close();
-    });
-    menu.addEventListener("keydown", e => { if (e.key === "Escape") { e.preventDefault(); close(); trigger.focus(); } });
-    search.addEventListener("input", () => filter(search.value));
-
-    const api = { set, close, open, addTeam, get value() { return host.dataset.value; } };
-    set(def);
-    return api;
-  }
-
-  pickers.home = buildPicker("homePick", "barcelona");
-  pickers.away = buildPicker("awayPick", "real-madrid");
-
-  const compPicker = (() => {
-    const host = $("compPick");
-    const trigger = host.querySelector(".crest-trigger");
-    const menu = host.querySelector(".crest-menu");
-    const grid = host.querySelector(".crest-grid");
-    const icon = trigger.querySelector(".cp-comp");
-    const opts = [];
-    const optMap = new Map();
-
-    function compIconObj(c) {
-      return { id: c.id, name: c.name || c.id, short: (c.name || c.id).replace(/[^A-Za-z0-9]/g, "").slice(0, 3).toUpperCase(), src: c.src || "" };
-    }
-    function addComp(c) {
-      if (!c || !c.id) return;
-      let b = optMap.get(c.id);
-      if (!b) {
-        b = document.createElement("button");
-        b.type = "button";
-        b.className = "crest-opt";
-        b.dataset.id = c.id;
-        b.setAttribute("role", "option");
-        const im = document.createElement("img");
-        im.alt = ""; im.loading = "lazy"; im.decoding = "async";
-        b.appendChild(im);
-        b.addEventListener("click", () => { set(c.id); close(); trigger.focus(); });
-        grid.appendChild(b);
-        opts.push(b);
-        optMap.set(c.id, b);
-      }
-      b.title = c.name;
-      setImgFallback(b.querySelector("img"), compIconObj(c), c.id);
-    }
-
-    COMPS.filter(c => c.src).forEach(addComp);
-
-    function set(id) {
-      let c = compMap.get(id);
-      if (!c) c = registerComp({ id, name: prettyId(id) });
-      if (!c) return;
-      compId = id;
-      host.dataset.value = id;
-      setImgFallback(icon, compIconObj(c), id);
-      icon.alt = c.name;
-      opts.forEach(o => o.setAttribute("aria-selected", o.dataset.id === id ? "true" : "false"));
-    }
-    function close() {
-      if (menu.hidden) return;
-      menu.hidden = true;
-      host.classList.remove("open");
-      trigger.setAttribute("aria-expanded", "false");
-    }
-    function open() {
-      closePickers();
-      menu.hidden = false;
-      host.classList.add("open");
-      trigger.setAttribute("aria-expanded", "true");
-      menu.scrollTop = 0;
-    }
-
-    trigger.addEventListener("click", () => menu.hidden ? open() : close());
-    trigger.addEventListener("keydown", e => {
-      if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
-      if (e.key === "Escape") close();
-    });
-    menu.addEventListener("keydown", e => { if (e.key === "Escape") { e.preventDefault(); close(); trigger.focus(); } });
-
-    set("laliga");
-    return { set, close, open, addComp, get value() { return compId; } };
-  })();
-
-  document.addEventListener("pointerdown", e => {
-    if (!e.target.closest(".crest-picker")) closePickers();
-    if (!e.target.closest(".drop")) closeDrops();
-  });
-
-  /* desplegables simples, también 100 % CSS */
-  const drops = {};
-  const dropList = () => Object.values(drops);
-  function closeDrops(except) { dropList().forEach(d => { if (d !== except) d.close(); }); }
-
-  function buildDrop(hostId) {
-    const host = $(hostId);
-    const trigger = host.querySelector(".drop-trigger");
-    const menu = host.querySelector(".drop-menu");
-    const label = trigger.querySelector(".drop-label");
-    const opts = [...menu.querySelectorAll(".drop-opt")];
-
-    function set(v) {
-      const o = opts.find(x => x.dataset.value === v) || opts[0];
-      if (!o) return;
-      host.dataset.value = o.dataset.value;
-      label.textContent = o.textContent.trim();
-      opts.forEach(x => x.setAttribute("aria-selected", x === o ? "true" : "false"));
-    }
-    function close() {
-      if (menu.hidden) return;
-      menu.hidden = true;
-      host.classList.remove("open");
-      trigger.setAttribute("aria-expanded", "false");
-    }
-    function open() {
-      closeDrops(api);
-      closePickers();
-      menu.hidden = false;
-      host.classList.add("open");
-      trigger.setAttribute("aria-expanded", "true");
-    }
-
-    opts.forEach(o => o.addEventListener("click", () => { set(o.dataset.value); close(); trigger.focus(); }));
-    trigger.addEventListener("click", () => menu.hidden ? open() : close());
-    trigger.addEventListener("keydown", e => {
-      if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
-      if (e.key === "Escape") close();
-    });
-    menu.addEventListener("keydown", e => { if (e.key === "Escape") { e.preventDefault(); close(); trigger.focus(); } });
-
-    set(host.dataset.value);
-    const api = { set, close, open, get value() { return host.dataset.value; } };
-    return api;
-  }
-  ["statusSel", "kitHome", "kitAway", "side"].forEach(id => { drops[id] = buildDrop(id); });
-
-  const toast = (msg) => {
+  function toast(msg) {
     const el = $("toast");
     el.textContent = msg;
     el.classList.add("show");
-    clearTimeout(toast._t);
-    toast._t = setTimeout(() => el.classList.remove("show"), 1800);
-  };
-  const setStatus = (mode, text) => {
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+  }
+
+  function setStatus(mode, text) {
     $("status").className = "status" + (mode ? " " + mode : "");
     $("statusText").textContent = text;
-  };
-
-  const number = (el, def = 0) => {
-    const v = parseInt(el.value, 10);
-    return Number.isFinite(v) ? v : def;
-  };
-  const trimmed = el => el.value.trim();
-
-  function payload() {
-    const homeId = pickers.home.value, awayId = pickers.away.value, cid = compPicker.value;
-    const homeTeam = byId[homeId], awayTeam = byId[awayId], comp = compMap.get(cid);
-    const roundRaw = trimmed($("round"));
-    const roundVal = roundRaw === "" ? null : (parseInt(roundRaw, 10) || null);
-    const p = {
-      home: homeId,
-      away: awayId,
-      homeName: homeTeam?.name || prettyId(homeId),
-      awayName: awayTeam?.name || prettyId(awayId),
-      comp: cid,
-      compName: comp?.name || prettyId(cid),
-      compLogo: comp?.src || "",
-      round: roundVal,
-      phase: trimmed($("phase")).toUpperCase(),
-      phaseShort: trimmed($("phaseShort")).toUpperCase(),
-      date: trimmed($("date")).toUpperCase(),
-      kickoff: trimmed($("kickoff")),
-      score: [number($("sh"), 0), number($("sa"), 0)],
-      minute: number($("minute"), 0),
-      added: number($("added"), 0),
-      status: drops.statusSel.value,
-      pens: trimmed($("pens")) || null,
-      kitHome: drops.kitHome.value,
-      kitAway: drops.kitAway.value,
-      side: drops.side.value,
-      rotate: number($("rotate"), 120),
-      live: false
-    };
-    const venue = trimmed($("venue"));
-    if (venue) p.venue = venue;
-    return p;
   }
-
-  function query() {
-    const p = payload();
-    const q = new URLSearchParams();
-    q.set("home", p.home);
-    q.set("away", p.away);
-    q.set("comp", p.comp);
-    q.set("compName", p.compName);
-    if (p.compLogo) q.set("compLogo", p.compLogo);
-    q.set("round", p.round == null ? "" : p.round);
-    if (p.phase) q.set("phase", p.phase);
-    if (p.phaseShort) q.set("phaseShort", p.phaseShort);
-    q.set("date", p.date);
-    q.set("kickoff", p.kickoff);
-    q.set("score", p.score.join("-"));
-    q.set("min", p.minute);
-    if (p.added) q.set("added", p.added);
-    q.set("status", p.status);
-    if (p.pens) q.set("pens", p.pens);
-    q.set("kitHome", p.kitHome);
-    q.set("kitAway", p.kitAway);
-    q.set("side", drops.side.value);
-    q.set("rotate", number($("rotate"), 120));
-    if (p.venue) q.set("venue", p.venue);
-    if (API) { q.set("backend", API); q.set("api", API); }
-    return q;
-  }
-
-  let bc = null;
-  try { bc = new BroadcastChannel("orejona-overlay"); } catch (e) { bc = null; }
-  const send = (type, extra = {}) => {
-    if (!bc) return false;
-    bc.postMessage(Object.assign({ type }, extra));
-    return true;
-  };
-  if (bc) {
-    bc.onmessage = e => {
-      const d = e.data || {};
-      if (d.type === "orejona:pong") {
-        setStatus("on", "Overlay conectado");
-        if (d.state) fillFromState(d.state);
-      }
-    };
-  }
-  function fillFromState(s) {
-    if (!s || typeof s !== "object") return;
-    const teamList = Array.isArray(s.teams) ? s.teams : [];
-    teamList.forEach(t => registerTeam(t));
-    ["home", "away"].forEach(side => {
-      const id = s[side];
-      if (!id) return;
-      if (!byId[id]) {
-        const fromList = teamList.find(t => t && t.id === id);
-        registerTeam({
-          id,
-          name: s[side + "Name"] || fromList?.name || "",
-          short: fromList?.short || "",
-          src: fromList?.src || ""
-        });
-      }
-      pickers[side].set(id);
-    });
-    if (s.comp) {
-      registerComp({ id: s.comp, name: s.compName, src: s.compLogo });
-      compPicker.set(s.comp);
-    }
-    $("round").value = s.round != null && s.round !== "" ? s.round : "";
-    $("phase").value = s.phase || "";
-    $("phaseShort").value = s.phaseShort || "";
-    if (s.date) $("date").value = s.date;
-    if (s.kickoff) $("kickoff").value = s.kickoff;
-    if (s.venue !== undefined) $("venue").value = s.venue || "";
-    if (s.score) { $("sh").value = s.score[0]; $("sa").value = s.score[1]; }
-    if (s.minute != null) $("minute").value = s.minute;
-    if (s.added != null) $("added").value = s.added;
-    if (s.status) drops.statusSel.set(s.status);
-    $("pens").value = s.pens ? (Array.isArray(s.pens) ? s.pens.join("-") : String(s.pens)) : "";
-    if (s.kitHome) drops.kitHome.set(s.kitHome);
-    if (s.kitAway) drops.kitAway.set(s.kitAway);
-    if (s.side) drops.side.set(s.side);
-    if (s.rotate != null) $("rotate").value = s.rotate;
-  }
-
-  $("apply").addEventListener("click", async () => {
-    if (liveOn) {
-      try {
-        await liveFetch("/api/select", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ pause: true })
-        });
-      } catch (e) { /* el overlay queda manual igualmente */ }
-    }
-    const ok = send("orejona:update", { payload: payload() });
-    if (!ok) { setStatus("err", "Sin BroadcastChannel"); toast("Abre el overlay y usa la URL de OBS"); return; }
-    setStatus("on", "Cambios enviados");
-    toast("Overlay actualizado · control manual");
-    renderLiveDetail(null);
-  });
-  $("rotateBtn").addEventListener("click", () => {
-    send("orejona:rotate");
-    toast("Once rotado");
-  });
-  $("open").addEventListener("click", () => {
-    const url = "index.html?bg=1&" + query().toString();
-    window.open(url, "orejona-overlay-preview");
-    setStatus("", "Abriendo overlay…");
-    setTimeout(() => send("orejona:ping"), 900);
-  });
-  $("copy").addEventListener("click", async () => {
-    const url = new URL("index.html?" + query().toString(), location.href).href;
-    try {
-      await navigator.clipboard.writeText(url);
-      toast("URL copiada · pégala en OBS");
-      setStatus("on", "URL lista para OBS");
-    } catch (e) {
-      prompt("Copia esta URL en la fuente de navegador de OBS:", url);
-    }
-  });
-  $("ping").addEventListener("click", () => {
-    if (!send("orejona:ping")) { setStatus("err", "Sin BroadcastChannel"); return; }
-    setStatus("", "Comprobando…");
-    setTimeout(() => {
-      if (!$("status").classList.contains("on")) setStatus("err", "Overlay no encontrado");
-    }, 1200);
-  });
-
-  /* ── en directo: backend Flashscore ─────────────────────── */
-  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  let liveOn = false;
 
   function liveBadge(n, off) {
     const el = $("liveState");
     el.className = "live-state" + (off ? " off" : "");
-    el.innerHTML = off ? "<b>Sin backend</b> · abre el panel en el puerto 8124"
-      : `<b>${n}</b> partido${n === 1 ? "" : "s"} en directo`;
+    el.innerHTML = off
+      ? "<b>Sin backend</b> · abre el panel en el puerto 8124"
+      : `<b>${n}</b> partido${n === 1 ? "" : "s"} disponible${n === 1 ? "" : "s"}`;
   }
 
-  function liveCrestImg(m, side) {
-    const t = m[side] || {};
-    const id = t.overlayId || t.flashscore_id || t.name || side;
-    const obj = { id, name: t.name || side, short: t.short || String(t.name || side).replace(/[^A-Za-z0-9]/g, "").slice(0, 3).toUpperCase(), src: t.logo || "" };
-    return `<img src="${esc(teamSrc(obj, id))}" data-mono="${esc(monogramDataUri(obj, id))}" alt="">`;
-  }
-  function liveStatusLabel(st) {
+  function statusLabel(st) {
     const s = String(st || "").toUpperCase();
     if (s === "PRE") return "PROGRAMADO";
     if (s === "HT") return "DESCANSO";
@@ -1053,35 +332,42 @@
     if (s === "PEN" || s === "PENS") return "PENALTIS";
     return "EN VIVO";
   }
-  function renderLiveDetail(st) {
-    const box = $("liveDetail");
-    if (!box) return;
-    if (!st || !st.home) { box.hidden = true; box.innerHTML = ""; return; }
-    const parts = [];
-    parts.push(`<b>${esc((compMap.get(st.comp)?.name || st.compName || "Competición"))}</b>`);
-    if (st.phase) parts.push(esc(st.phase));
-    else if (st.round != null && st.round !== "") parts.push(`JORNADA ${esc(st.round)}`);
-    parts.push(esc(st.venue || "SEDE POR CONFIRMAR"));
-    if (st.date) parts.push(esc(`${st.date}${st.kickoff ? " · " + st.kickoff : ""}`));
-    const stLabel = liveStatusLabel(st.status);
-    box.innerHTML = parts.join("<i>·</i>") + `<em class="${st.status === "LIVE" ? "on" : ""}">${esc(stLabel)}</em>`;
-    box.hidden = false;
+
+  function initials(name) {
+    return String(name || "?")
+      .split(/\s+/)
+      .filter(Boolean)
+      .map(w => w[0])
+      .join("")
+      .slice(0, 3)
+      .toUpperCase() || "?";
   }
+
+  function crest(t) {
+    const name = t?.name || "?";
+    const src = assetUrl(t?.logo || "");
+    const fallback = `<span class="live-crest-fallback" style="display:${src ? "none" : "flex"}">${esc(initials(name))}</span>`;
+    const img = src
+      ? `<img src="${esc(src)}" alt="" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`
+      : "";
+    return `<span class="live-crest-wrap">${img}${fallback}</span>`;
+  }
+
   function renderLive(data) {
-    liveOn = true;
     const list = data.matches || [];
     liveBadge(list.length, false);
+
     if (!list.length) {
-      $("liveList").innerHTML = `<div class="live-empty">No hay partidos en directo ahora mismo. El overlay sigue funcionando en modo manual.</div>`;
-      renderLiveDetail(null);
+      $("liveList").innerHTML = `<div class="live-empty">No hay partidos disponibles ahora mismo.</div>`;
       return;
     }
+
     $("liveList").innerHTML = list.slice(0, 8).map(m => {
       const min = `${m.minute}${m.added > 0 ? "+" + m.added : ""}'`;
       const on = m.id === data.selected;
-      const statusTxt = m.status === "LIVE" ? min : liveStatusLabel(m.status);
+      const statusTxt = m.status === "LIVE" ? min : statusLabel(m.status);
       return `<button class="live-item" type="button" data-id="${esc(m.id)}" aria-current="${on}">
-        <span class="live-crests">${liveCrestImg(m, "home")}${liveCrestImg(m, "away")}</span>
+        <span class="live-crests">${crest(m.home)}${crest(m.away)}</span>
         <span class="live-main">
           <span class="live-comp">${esc(m.compName || "Competición")}</span>
           <span class="live-teams">${esc(m.home.name)} – ${esc(m.away.name)}</span>
@@ -1089,7 +375,7 @@
         <span class="live-score">${m.score[0]}–${m.score[1]}<small>${esc(statusTxt)}</small></span>
       </button>`;
     }).join("");
-    wireImages($("liveList"));
+
     $("liveList").querySelectorAll(".live-item").forEach(btn => {
       btn.addEventListener("click", () => followMatch(btn.dataset.id));
     });
@@ -1102,45 +388,33 @@
   }
 
   async function pollLive() {
+    if (polling) return;
+    polling = true;
     try {
       const data = await liveFetch("/api/live");
       renderLive(data);
-      if (data.selected && !data.paused) {
-        try { renderLiveDetail(await liveFetch("/api/state")); }
-        catch (e) { renderLiveDetail(null); }
-      } else {
-        renderLiveDetail(null);
-      }
+      if (data.paused) setStatus("", "Seguimiento pausado");
+      else if (data.auto) setStatus("on", "Selección automática");
+      else setStatus("on", "Partido fijado");
     } catch (e) {
-      liveOn = false;
       liveBadge(0, true);
-      renderLiveDetail(null);
-      if (!$("liveList").querySelector(".live-item")) {
-        $("liveList").innerHTML = `<div class="live-empty">Backend no disponible. Arranca <b>backend/server.py</b> y abre este panel desde <b>http://127.0.0.1:8124/panel.html</b>.</div>`;
-      }
+      setStatus("err", "Backend no disponible");
+      $("liveList").innerHTML = `<div class="live-empty">Backend no disponible. Arranca el servidor y abre este panel en <b>http://127.0.0.1:8124/panel.html</b>.</div>`;
+    } finally {
+      polling = false;
     }
   }
 
   async function followMatch(id) {
     try {
+      setStatus("", "Enlazando…");
       await liveFetch("/api/select", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id })
       });
-      let state = null;
-      for (let i = 0; i < 32; i++) {
-        try {
-          const st = await liveFetch("/api/state");
-          if (st && st.live && st.live.id === id) { state = st; break; }
-          if (!state) state = st;
-        } catch (e) { /* el tracker aún no ha generado el patch */ }
-        await new Promise(r => setTimeout(r, 400));
-      }
-      if (state) { fillFromState(state); renderLiveDetail(state); }
-      setStatus("on", "Siguiendo en directo");
       toast("Partido enlazado al overlay");
-      pollLive();
+      await pollLive();
     } catch (e) {
       setStatus("err", "Backend no disponible");
     }
@@ -1153,26 +427,15 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ auto: true })
       });
-      toast("Seguimiento automático");
-      pollLive();
-    } catch (e) { setStatus("err", "Backend no disponible"); }
-  });
-  $("pauseBtn").addEventListener("click", async () => {
-    try {
-      await liveFetch("/api/select", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ pause: true })
-      });
-      toast("Seguimiento pausado · control manual");
-    } catch (e) { setStatus("err", "Backend no disponible"); }
+      toast("Selección automática activada");
+      await pollLive();
+    } catch (e) {
+      setStatus("err", "Backend no disponible");
+    }
   });
 
   pollLive();
-  setInterval(pollLive, 8000);
-
-  /* arranque: reflejar el estado real si el overlay ya está abierto */
-  [300, 1200, 2600, 5000].forEach(ms => setTimeout(() => send("orejona:ping"), ms));
+  setInterval(pollLive, 5000);
 })();
 </script>
 </body>

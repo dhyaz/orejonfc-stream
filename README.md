@@ -18,7 +18,7 @@ consumo de memoria; `backend/server.py` se conserva como referencia Python.
 | `overlay.css` | Layout, paneles, tipografía y estados. |
 | `overlay.js` | Render, rotación, API, texto 3D, escudos, camisetas e iconos. |
 | `fonts.css` | Fuentes embebidas (Kaushan Script y Manrope). |
-| `panel.html` | Panel de control para operar el overlay desde otra pestaña. |
+| `panel.html` | Panel para elegir el partido que sigue el overlay. |
 | `data-core.js` | Logo oficial, competiciones y datos base. |
 | `data-teams-1.js` · `data-teams-2.js` | 117 equipos y sus escudos. |
 | `data-kits.js` | Rutas de equipaciones DLS por equipo. |
@@ -88,16 +88,10 @@ consumo de memoria; `backend/server.py` se conserva como referencia Python.
    http://127.0.0.1:8124/panel.html
    ```
 
-   La tarjeta **EN DIRECTO** lista los partidos que Flashscore tiene en juego y
-   el overlay se enlaza solo al primero. Pulsa un partido para seguirlo o usa
-   **Automático** / **Pausar**. Con *Pausar* el control vuelve a ser manual:
-   **Aplicar cambios** envía el formulario por `BroadcastChannel` y pausa el
-   seguimiento para que no lo sobrescriba.
-
-   Equipos y competición se eligen por escudo: abre el selector, escribe para
-   filtrar y pulsa la insignia. Los equipos van agrupados por liga y cada
-   opción muestra solo el escudo del club. Los desplegables son propios, sin
-   listas del sistema.
+   La tarjeta **EN DIRECTO** lista los partidos disponibles y el overlay se
+   enlaza solo al primero. Pulsa un partido para fijarlo en el overlay o usa
+   **Automático** para volver a la selección automática. El panel no edita el
+   marcador ni los equipos: todos los datos vienen del backend.
 
 ### Previsualizar el recorte
 
@@ -191,7 +185,8 @@ formato que los datos de demostración).
 
 ### BroadcastChannel
 
-El overlay escucha el canal **`orejona-overlay`** (lo usa `panel.html`):
+El overlay escucha el canal **`orejona-overlay`** (útil para integraciones
+externas; el panel actual ya no lo usa):
 
 - `{ type: "orejona:update", payload: { … } }`
 - `{ type: "orejona:rotate" }`
