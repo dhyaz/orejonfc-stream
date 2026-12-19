@@ -199,13 +199,13 @@ impl Tracker {
 
     // -- descubrimiento ---------------------------------------------------- //
 
-    fn collect_priority(&self, day: i32, want: &[&str]) -> Vec<Value> {
+    fn collect_priority(&self, day: i32, want: &[&str]) -> Result<Vec<Value>, ()> {
         let Ok(data) = feed::get_matches(day) else {
-            return Vec::new();
+            return Err(());
         };
         let mut out = Vec::new();
         let Some(groups) = data.get("competitions").and_then(|v| v.as_array()) else {
-            return out;
+            return Ok(out);
         };
         for group in groups {
             let comp = group.get("competition").cloned().unwrap_or_else(|| json!({}));
@@ -231,12 +231,19 @@ impl Tracker {
                 out.push(normalize_row(row, &comp, now_secs()));
             }
         }
-        out
+        Ok(out)
     }
 
     fn refresh_live(&mut self, shared: &Shared) {
         let now = now_secs();
-        let live_rows = self.collect_priority(0, &["live"]);
+        self.last_live = now;
+        let live_rows = match self.collect_priority(0, &["live"]) {
+            Ok(rows) => rows,
+            Err(_) => {
+                // Corte pasajero del feed: conserva la lista anterior tal cual.
+                return;
+            }
+        };
         let rows: Vec<Value> = if !live_rows.is_empty() {
             self.fallback_rows = Vec::new();
             live_rows
@@ -245,17 +252,24 @@ impl Tracker {
             // últimos partidos reales (terminados o programados) de esas ligas.
             if now - self.last_fallback >= 300.0 || self.fallback_rows.is_empty() {
                 let mut finished: Vec<Value> = Vec::new();
+                let mut scheduled: Vec<Value> = Vec::new();
+                let mut ok = true;
                 for day in (0..8).map(|d| -(d as i32)) {
-                    finished.extend(self.collect_priority(day, &["finished"]));
+                    match self.collect_priority(day, &["finished"]) {
+                        Ok(rows) => finished.extend(rows),
+                        Err(_) => ok = false,
+                    }
                 }
                 finished.sort_by(|a, b| {
                     let ka = a.get("startTime").and_then(|v| v.as_str()).unwrap_or("");
                     let kb = b.get("startTime").and_then(|v| v.as_str()).unwrap_or("");
                     kb.cmp(ka)
                 });
-                let mut scheduled: Vec<Value> = Vec::new();
                 for day in 0..4 {
-                    scheduled.extend(self.collect_priority(day, &["scheduled"]));
+                    match self.collect_priority(day, &["scheduled"]) {
+                        Ok(rows) => scheduled.extend(rows),
+                        Err(_) => ok = false,
+                    }
                 }
                 scheduled.sort_by(|a, b| {
                     let ka = a.get("startTime").and_then(|v| v.as_str()).unwrap_or("");
@@ -275,8 +289,14 @@ impl Tracker {
                     }
                     merged.push(row);
                 }
-                self.fallback_rows = merged;
-                self.last_fallback = now;
+                if ok || (!merged.is_empty() && self.fallback_rows.is_empty()) {
+                    self.fallback_rows = merged;
+                    self.last_fallback = now;
+                }
+            }
+            if self.fallback_rows.is_empty() {
+                // Sin caché ni datos frescos: mejor no borrar lo que ya había.
+                return;
             }
             self.fallback_rows.clone()
         };
@@ -309,13 +329,16 @@ impl Tracker {
         rows.extend(live);
         rows.extend(finished);
         rows.extend(scheduled);
+        if rows.is_empty() {
+            // Un resultado incompleto del feed no debe vaciar la lista.
+            return;
+        }
         rows.truncate(4);
         {
             let mut st = shared.state.lock().unwrap();
             st.matches = rows;
             st.error = None;
         }
-        self.last_live = now_secs();
     }
 
     // -- ciclo ------------------------------------------------------------- //
@@ -353,9 +376,8 @@ impl Tracker {
             }
         }
         let Some(chosen) = chosen else {
-            let mut st = shared.state.lock().unwrap();
-            st.selected = None;
-            st.patch = None;
+            // Sin filas no se borra el último estado: el overlay sigue mostrando
+            // el último partido conocido en lugar de quedarse sin datos.
             return;
         };
 

@@ -88,10 +88,12 @@ consumo de memoria; `backend/server.py` se conserva como referencia Python.
    http://127.0.0.1:8124/panel.html
    ```
 
-   La tarjeta **EN DIRECTO** lista los partidos disponibles y el overlay se
-   enlaza solo al primero. Pulsa un partido para fijarlo en el overlay o usa
-   **Automático** para volver a la selección automática. El panel no edita el
-   marcador ni los equipos: todos los datos vienen del backend.
+   La tarjeta **Partidos disponibles** lista los partidos disponibles y el
+   overlay se enlaza solo al primero. Pulsa un partido para fijarlo en el
+   overlay o usa **Automático** para volver a la selección automática.
+   **Abrir overlay** abre el overlay en otra pestaña y **Copiar URL para OBS**
+   copia la dirección para pegarla como fuente de navegador. El panel no edita
+   el marcador ni los equipos: todos los datos vienen del backend.
 
 ### Previsualizar el recorte
 

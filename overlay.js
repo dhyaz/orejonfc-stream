@@ -1746,10 +1746,9 @@
       source.onerror = () => {
         try { source.close(); } catch (e) { /* ya cerrado */ }
         tries += 1;
-        if (tries <= 20) {
-          clearTimeout(retry);
-          retry = setTimeout(connect, Math.min(15000, 2000 * tries));
-        }
+        // Reintento indefinido: si el backend se reinicia, el overlay vuelve solo.
+        clearTimeout(retry);
+        retry = setTimeout(connect, Math.min(15000, 1000 * Math.min(tries, 15)));
       };
     };
     connect();
