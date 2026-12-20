@@ -142,29 +142,33 @@ no afecta: la captura usa siempre el lienzo completo de 1920 × 1080.
 | `tick` | `0` | `0` congela el reloj automático. |
 | `api` / `poll` | `https://…` / `15` | Sondeo opcional de un JSON de estado. |
 | `live` | `0` | `0` desactiva el stream SSE del backend. |
-| `backend` | `http://127.0.0.1:8124` | URL del backend en vivo (solo necesario si el overlay no lo sirve él mismo, p. ej. en GitHub Pages). |
-| `api` | `http://127.0.0.1:8124` | Igual que `backend`, para `panel.html` abierto desde GitHub Pages. |
+| `backend` | `http://127.0.0.1:8124` | URL del backend en vivo (solo necesario si el overlay no lo sirve él mismo). |
+| `api` | `http://127.0.0.1:8124` | Igual que `backend`, para `panel.html` abierto desde otro origen. |
 
 ### GitHub Pages
 
 El repositorio se publica como sitio estático en **GitHub Pages**
-(`https://<usuario>.github.io/orejonfc-stream/`): el overlay, el panel y todos
-los datos/escudos/fuentes incluidos funcionan sin build. GitHub Pages no ejecuta
-Python, así que **el modo en directo necesita el backend local** (Rust o la
-referencia Python):
+(`https://dhyaz.github.io/orejonfc-stream/`): el overlay (en modo demostración
+sin backend), el panel y todos los datos/escudos/fuentes incluidos funcionan sin
+build. GitHub Pages no ejecuta el backend, así que **el modo en directo y el
+panel con datos reales se usan desde el backend local** (Rust o la referencia
+Python):
 
 ```powershell
 backend-rs\target\release\orejona-backend.exe
 ```
 
-- Panel en Pages: `https://<usuario>.github.io/orejonfc-stream/panel.html`
-  (busca el backend en `http://127.0.0.1:8124`; se puede cambiar con `?api=…`
-  o guardando `localStorage.setItem("orejona.backend", "http://…")`).
-- Overlay en OBS desde Pages:
-  `https://<usuario>.github.io/orejonfc-stream/index.html?backend=http://127.0.0.1:8124`
-  (o sin parámetros: también usa `http://127.0.0.1:8124` fuera de localhost).
-- Si abres ambos desde el backend (`http://127.0.0.1:8124/`), todo va por el
-  mismo origen y no hace falta configurar nada.
+- Panel: `http://127.0.0.1:8124/panel.html` (mismo origen que el backend).
+- Overlay para OBS: `http://127.0.0.1:8124/index.html` (o el botón
+  **Copiar URL para OBS** del panel).
+- Si abres el panel desde Pages, buscará el backend en
+  `http://127.0.0.1:8124` (se puede cambiar con `?api=…` o guardando
+  `localStorage.setItem("orejona.backend", "http://…")`). Los navegadores
+  modernos (Chrome/Edge con *Local Network Access*) pueden bloquear o pedir
+  permiso para que una página `https://…github.io` acceda a `127.0.0.1`; en
+  ese caso usa las URLs locales anteriores, sobre todo en OBS.
+- La copia de Pages sin backend sirve el overlay en modo demostración con los
+  escudos y fuentes locales.
 
 Ejemplo de final con penaltis:
 
