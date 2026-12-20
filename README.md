@@ -17,15 +17,20 @@ consumo de memoria; `backend/server.py` se conserva como referencia Python.
 | `index.html` | Overlay que se carga en OBS. |
 | `overlay.css` | Layout, paneles, tipografía y estados. |
 | `overlay.js` | Render, rotación, API, texto 3D, escudos, camisetas e iconos. |
-| `fonts.css` | Fuentes embebidas (Kaushan Script y Manrope). |
+| `fonts.css` | Fuentes Kaushan Script y Manrope (`assets/fonts/*.woff2`). |
 | `panel.html` | Panel para elegir el partido que sigue el overlay. |
 | `data-core.js` | Logo oficial, competiciones y datos base. |
-| `data-teams-1.js` · `data-teams-2.js` | 117 equipos y sus escudos. |
+| `data-teams-1.js` · `data-teams-2.js` | 118 equipos y la ruta de su escudo SVG. |
 | `data-kits.js` | Rutas de equipaciones DLS por equipo. |
 | `data-squads.js` | Plantillas, dorsales, formaciones y colores de respaldo. |
+| `assets/crests/` | Escudos vectoriales SVG de los equipos (`<id>.svg`). |
+| `assets/comps/` | Logos SVG de las competiciones (`<id>.svg`). |
+| `assets/brand/` | Logo oficial de Orejona FC en SVG (`logo.svg`, `logo-face.svg`). |
+| `assets/fonts/` | Fuentes WOFF2 locales (Kaushan Script y Manrope). |
 | `backend-rs/` | Backend en vivo en **Rust** (recomendado): scraping Flashscore, API JSON, SSE, escudos y estáticos en el puerto 8124. |
 | `backend/server.py` | Backend Python de referencia (misma API y comportamiento) + estáticos. |
 | `backend/vendor/flashscore-scraper/` | Scraper de Flashscore incluido en el proyecto (usado por la referencia Python). |
+| `iniciar-orejona.vbs` | Lanzador Windows: arranca el backend Rust si no está activo y abre el panel. |
 
 ---
 
@@ -63,6 +68,9 @@ consumo de memoria; `backend/server.py` se conserva como referencia Python.
    py -3.14 -m venv backend\.venv
    backend\.venv\Scripts\python.exe -m pip install -r backend\vendor\flashscore-scraper\requirements.txt
    ```
+
+   En Windows también puedes hacer doble clic en `iniciar-orejona.vbs`: arranca
+   el backend si no está activo y abre el panel en el navegador.
 
    En Windows, Python necesita además `tzdata` para aplicar la zona
    `Europe/Madrid` (sin él cae a UTC): `backend\.venv\Scripts\python.exe -m pip install tzdata`.
@@ -123,8 +131,9 @@ no afecta: la captura usa siempre el lienzo completo de 1920 × 1080.
 | `kickoff` | `21:00` | Hora. |
 | `venue` | `SPOTIFY CAMP NOU` | Estadio (si se omite, se deduce del local). |
 | `score` | `2-1` | Marcador. |
-| `min` | `67` | Minuto. |
-| `added` | `5` | Añadido (`90+5'`). |
+| `min` | `67` | Minuto de juego. |
+| `added` | `5` | Tiempo añadido manual: se muestra como `45+5'` o `90+5'` sin sumarse al minuto. |
+| `addedMax` | `20` | Tope del contador de añadido (1–30; en 1ª parte nunca supera 10). |
 | `pens` | `4-3` | Tanda de penaltis. |
 | `status` | `LIVE` | `LIVE`, `HT`, `FT`, `ET`, `PEN`. |
 | `kitHome` / `kitAway` | `third` | `home`, `away`, `third`. El portero toma la variante GK. |
@@ -206,12 +215,30 @@ y el panel, y además:
   (`{id}`, `{auto:true}` o `{pause:true}`).
 - Traduce el partido a un parche del overlay: equipos, escudos, competición,
   marcador, minuto, estado, eventos, estadísticas y tabla.
-- Los clubes que no están entre los 117 del proyecto se añaden al vuelo con
+- Los clubes que no están entre los 118 del proyecto se añaden al vuelo con
   nombre, siglas y escudo de Flashscore; su equipación se deriva del escudo.
 
 Flashscore no publica el minuto en el feed en vivo: se calcula con la hora de
 inicio y la fase (1ª parte, descanso, 2ª parte, prórroga, penaltis) y el overlay
-lo avanza cada segundo hasta la actualización siguiente.
+lo avanza cada segundo hasta la actualización siguiente. El minuto se congela
+en 45 y en 90; el añadido (`45+1' … 45+10'` y `90+1' … 90+N'`) es un contador
+independiente que avanza en su tramo y se reinicia al cambiar de período.
+
+---
+
+## Cronómetro
+
+- **1ª parte**: avanza de 1 a 45 y se congela en 45; el exceso se muestra como
+  añadido (`45+1'` … `45+10'`).
+- **2ª parte**: reanuda en 46 y se congela en 90; el exceso se muestra como
+  `90+1'` … `90+N'`.
+- **Prórroga**: 91–120 con su propio añadido.
+- El añadido puede fijarse manualmente con `?added=5` (o
+  `OREGONA_OVERLAY.update({ added: 5 })`). El tope se configura con `addedMax`
+  (`?addedMax=20`, por defecto 20; en 1ª parte el máximo es 10). Si el partido
+  está en juego y el contador llega a su tope, el añadido sigue avanzando solo
+  minuto a minuto. En modo manual sin backend, `?tick=1` (activo por defecto)
+  hace lo mismo con el reloj del navegador.
 
 ---
 
@@ -251,3 +278,24 @@ equipación del Real Madrid están disponibles con `kitAway=home|away|third`
 - El logo de la cabecera es el lockup oficial completo (copa + wordmark),
   recompuesto en horizontal para la franja.
 - Sin etiquetas técnicas, cuentas atrás ni adornos de cámara.
+
+---
+
+## Créditos y licencias
+
+Proyecto **fan, no comercial**. Los escudos y logos de clubes y competiciones
+pertenecen a sus respectivos titulares y se usan únicamente como referencia
+visual:
+
+- **Escudos de clubes y competiciones**: repositorio público
+  [`FCLOGO/fclogo.top`](https://github.com/FCLOGO/fclogo.top) (licencia
+  *personal use only*), complementado con archivos de
+  [Wikimedia Commons](https://commons.wikimedia.org/) / Wikipedia (marcas
+  registradas de sus clubes, mostradas con fines informativos).
+- **Equipaciones**: [football-logos.cc](https://assets.football-logos.cc/)
+  (DLS) y colores de respaldo del proyecto.
+- **Fuentes**: *Kaushan Script* y *Manrope*, ambas bajo SIL Open Font License
+  1.1, servidas localmente como WOFF2.
+- **Datos deportivos en vivo**: scrapeo del feed público de Flashscore desde el
+  backend local; no se distribuyen datos en el sitio estático.
+- **Código del proyecto**: Orejona FC.

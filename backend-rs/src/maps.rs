@@ -90,6 +90,8 @@ const TEAM_ALIASES: &[(&str, &str)] = &[
     ("fenerbahce", "fenerbahce"),
     ("galatasaray", "galatasaray"),
     ("kairat almaty", "kairat"),
+    ("hull city", "hull-city"),
+    ("hull", "hull-city"),
 ];
 
 fn load_overlay_teams() -> Vec<TeamLite> {
@@ -430,31 +432,54 @@ pub fn live_clock(row: &Value, now_ts: f64) -> (i64, i64, &'static str) {
         };
     }
     match stage {
-        Some(38) => return (45, 0, "HT"),
-        Some(46) => {
-            return if elapsed >= 100.0 { (90, 0, "HT") } else { (45, 0, "HT") };
+        Some(38) => {
+            let extra = ((elapsed - 45.0).floor() as i64).clamp(0, 10);
+            return (45, extra, "HT");
         }
-        Some(7) => return (120, 0, "PEN"),
+        Some(46) => {
+            // Descanso largo o espera de la reanudación.
+            return if elapsed >= 105.0 {
+                (90, ((elapsed - 105.0).floor() as i64).clamp(0, 15), "HT")
+            } else if elapsed > 45.0 {
+                (45, ((elapsed - 45.0).floor() as i64).clamp(0, 10), "HT")
+            } else {
+                (45, 0, "HT")
+            };
+        }
+        Some(7) => {
+            let extra = ((elapsed - 120.0).floor() as i64).clamp(0, 15);
+            return (120, extra, "PEN");
+        }
         Some(6) | Some(10) => {
             let m = elapsed - 20.0;
             if m > 120.0 {
-                return (120, ((m - 120.0) as i64).min(10), "ET");
+                return (120, ((m - 120.0).floor() as i64).clamp(0, 10), "ET");
             }
-            return ((m as i64).max(90), 0, "ET");
+            return ((m.floor() as i64).clamp(90, 120), 0, "ET");
         }
         Some(13) => {
             let m = elapsed - 15.0;
             if m > 90.0 {
-                return (90, ((m - 90.0) as i64).min(10), "2H");
+                return (90, ((m - 90.0).floor() as i64).clamp(0, 15), "2H");
             }
-            return ((m as i64).max(45), 0, "2H");
+            return ((m.floor() as i64).clamp(46, 90), 0, "2H");
         }
         _ => {}
     }
-    if elapsed > 45.0 {
-        return (45, ((elapsed - 45.0) as i64).min(10), "1H");
+    // Primera parte (etapa 12 o etapa ausente/anómala): el minuto nunca pasa
+    // de 45; el exceso se acumula aparte en `added`.
+    if elapsed <= 45.0 {
+        return (elapsed.floor() as i64, 0, "1H");
     }
-    (elapsed as i64, 0, "1H")
+    if elapsed <= 60.0 {
+        return (45, ((elapsed - 45.0).floor() as i64).clamp(0, 10), "1H");
+    }
+    // Segunda parte con etapa desconocida: descontamos un descanso estándar.
+    let m = elapsed - 15.0;
+    if m > 90.0 {
+        return (90, ((m - 90.0).floor() as i64).clamp(0, 15), "2H");
+    }
+    ((m.floor() as i64).clamp(46, 90), 0, "2H")
 }
 
 pub fn minute_value(text: Option<&Value>) -> i64 {
@@ -864,6 +889,96 @@ pub fn map_events(summary: &Value, lineups: Option<&Value>, pstats: Option<&Valu
     Some(events)
 }
 
+fn is_goal_event(e: &Value) -> bool {
+    matches!(
+        e.get("type").and_then(|v| v.as_str()),
+        Some("goal") | Some("pen") | Some("penalty") | Some("own") | Some("og")
+    )
+}
+
+fn event_key(e: &Value) -> String {
+    let f = |k: &str| {
+        e.get(k)
+            .map(|v| match v {
+                Value::String(s) => s.clone(),
+                other => other.to_string(),
+            })
+            .unwrap_or_default()
+    };
+    format!("{}|{}|{}|{}|{}", f("type"), f("min"), f("side"), f("player"), f("detail"))
+}
+
+/// Un gol antiguo está explicado si la lista nueva trae un VAR/anulado del
+/// mismo lado y jugador o minuto cercano.
+fn goal_overturned(old: &Value, fresh: &[Value]) -> bool {
+    let side = old.get("side").and_then(|v| v.as_str()).unwrap_or("");
+    let player = old.get("player").and_then(|v| v.as_str()).unwrap_or("");
+    let min = old.get("min").and_then(|v| v.as_i64()).unwrap_or(0);
+    fresh.iter().any(|n| {
+        let t = n.get("type").and_then(|v| v.as_str()).unwrap_or("");
+        if !matches!(t, "disallowed" | "anulado" | "var") {
+            return false;
+        }
+        let ns = n.get("side").and_then(|v| v.as_str()).unwrap_or("");
+        let np = n.get("player").and_then(|v| v.as_str()).unwrap_or("");
+        let nm = n.get("min").and_then(|v| v.as_i64()).unwrap_or(0);
+        ns == side
+            && nm >= min.saturating_sub(1)
+            && ((!np.is_empty() && !player.is_empty() && norm(np) == norm(player))
+                || (nm - min).abs() <= 2)
+    })
+}
+
+/// Fusiona las incidencias reales con las ya mostradas para que un corte
+/// pasajero del feed no haga desaparecer y reaparecer goles en bucle.
+pub fn merge_events(prev: &[Value], fresh: Vec<Value>) -> Vec<Value> {
+    if prev.is_empty() {
+        return fresh;
+    }
+    let incident_count = |list: &[Value]| {
+        list.iter()
+            .filter(|e| {
+                !matches!(
+                    e.get("type").and_then(|v| v.as_str()),
+                    Some("sub") | Some("shootout")
+                )
+            })
+            .count()
+    };
+    if incident_count(&fresh) == 0 && incident_count(prev) > 0 {
+        // Solo llegaron suplencias (o nada): conservar las incidencias previas.
+        let mut merged = prev.to_vec();
+        let keys: HashSet<String> = prev.iter().map(event_key).collect();
+        for e in &fresh {
+            if !keys.contains(&event_key(e)) {
+                merged.push(e.clone());
+            }
+        }
+        merged.sort_by_key(|e| e.get("min").and_then(|v| v.as_i64()).unwrap_or(0));
+        return merged;
+    }
+    let prev_goals = prev.iter().filter(|e| is_goal_event(e)).count();
+    let fresh_goals = fresh.iter().filter(|e| is_goal_event(e)).count();
+    if fresh_goals >= prev_goals {
+        return fresh;
+    }
+    let mut out = fresh.clone();
+    let keys: HashSet<String> = fresh.iter().map(event_key).collect();
+    let mut out_goals = fresh_goals;
+    for e in prev.iter().filter(|e| is_goal_event(e)) {
+        if keys.contains(&event_key(e)) || goal_overturned(e, &fresh) {
+            continue;
+        }
+        out.push(e.clone());
+        out_goals += 1;
+    }
+    if out_goals <= fresh_goals {
+        return fresh;
+    }
+    out.sort_by_key(|e| e.get("min").and_then(|v| v.as_i64()).unwrap_or(0));
+    out
+}
+
 // --------------------------------------------------------------------------- //
 // Texto de fase / sede / tabla / estadísticas
 // --------------------------------------------------------------------------- //
@@ -1162,6 +1277,18 @@ pub fn normalize_row(row: &Value, comp: &Value, now: f64) -> Value {
     }
     let status_raw = row.get("status").and_then(|v| v.as_str()).unwrap_or("");
     let stage_id = as_i64_opt(row.get("stage_id"));
+    // Un partido en juego no puede etiquetarse como cancelado/aplazado aunque
+    // el feed parpadee con un stage_id anómalo mientras se actualiza un gol o
+    // una revisión del VAR.
+    let mut stage_label = row.get("stage").and_then(|v| v.as_str()).unwrap_or("").to_string();
+    if status_raw == "live"
+        && matches!(
+            stage_id,
+            Some(4) | Some(5) | Some(9) | Some(37) | Some(42) | Some(43) | Some(45)
+        )
+    {
+        stage_label = "Live".to_string();
+    }
     let score = [
         as_i64_opt(row.get("home_score")).unwrap_or(0),
         as_i64_opt(row.get("away_score")).unwrap_or(0),
@@ -1183,7 +1310,7 @@ pub fn normalize_row(row: &Value, comp: &Value, now: f64) -> Value {
         "added": added,
         "half": half,
         "status": stage_kind(stage_id, status_raw),
-        "stage": row.get("stage").cloned().unwrap_or(Value::Null),
+        "stage": stage_label,
         "stage_id": row.get("stage_id").cloned().unwrap_or(Value::Null),
         "round": round_number(row),
         "startTime": row.get("start_time").cloned().unwrap_or(Value::Null),

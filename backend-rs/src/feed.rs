@@ -651,6 +651,13 @@ pub fn get_summary(match_id: &str) -> Result<Value, String> {
             }
         }
     }
+    if periods.is_empty() {
+        // El feed de incidencias puede responder 204/vacío de forma pasajera
+        // (sobre todo en mitad de un gol o una revisión VAR). Devolver error
+        // hace que el tracker conserve el último resumen válido en caché en
+        // vez de sustituirlo por uno vacío y hacer desaparecer los goles.
+        return Err(format!("empty summary for {match_id}"));
+    }
     Ok(json!({
         "venue": rec_clean(&core, "DM"),
         "home_pens": rec_int(&core, "RPA"),

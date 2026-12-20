@@ -164,6 +164,7 @@ struct Tracker {
     last_lineups: f64,
     last_pstats: f64,
     last_fallback: f64,
+    last_live_seen: f64,
     fallback_rows: Vec<Value>,
     summary_cache: HashMap<String, Value>,
     stats_cache: HashMap<String, Value>,
@@ -171,6 +172,7 @@ struct Tracker {
     details_cache: HashMap<String, Value>,
     lineups_cache: HashMap<String, Value>,
     pstats_cache: HashMap<String, Value>,
+    events_cache: HashMap<String, Vec<Value>>,
     comp_table_cache: HashMap<String, CompTableEntry>,
 }
 
@@ -186,6 +188,7 @@ impl Tracker {
             last_lineups: 0.0,
             last_pstats: 0.0,
             last_fallback: 0.0,
+            last_live_seen: 0.0,
             fallback_rows: Vec::new(),
             summary_cache: HashMap::new(),
             stats_cache: HashMap::new(),
@@ -193,6 +196,7 @@ impl Tracker {
             details_cache: HashMap::new(),
             lineups_cache: HashMap::new(),
             pstats_cache: HashMap::new(),
+            events_cache: HashMap::new(),
             comp_table_cache: HashMap::new(),
         }
     }
@@ -243,6 +247,18 @@ impl Tracker {
                 // Corte pasajero del feed: conserva la lista anterior tal cual.
                 return;
             }
+        };
+        if !live_rows.is_empty() {
+            self.last_live_seen = now;
+        }
+        // Directo que se estaba mostrando (para detectar parpadeos del feed).
+        let prev_live: Vec<String> = {
+            let st = shared.state.lock().unwrap();
+            st.matches
+                .iter()
+                .filter(|m| m.get("isLive").and_then(|v| v.as_bool()).unwrap_or(false))
+                .filter_map(|m| m.get("id").and_then(|v| v.as_str()).map(String::from))
+                .collect()
         };
         let rows: Vec<Value> = if !live_rows.is_empty() {
             self.fallback_rows = Vec::new();
@@ -296,6 +312,17 @@ impl Tracker {
             }
             if self.fallback_rows.is_empty() {
                 // Sin caché ni datos frescos: mejor no borrar lo que ya había.
+                return;
+            }
+            // Si el directo anterior ya aparece como terminado/programado en la
+            // lista de reserva, el partido acabó de verdad y se puede cambiar.
+            let ended = self.fallback_rows.iter().any(|r| {
+                r.get("id").and_then(|v| v.as_str()).map(|id| prev_live.iter().any(|p| p == id)).unwrap_or(false)
+                    && !r.get("isLive").and_then(|v| v.as_bool()).unwrap_or(false)
+            });
+            // Parpadeo del feed (0 directos durante uno o dos sondeos): mantener
+            // la lista actual en vez de saltar al partido de reserva y volver.
+            if !prev_live.is_empty() && !ended && now - self.last_live_seen < 90.0 {
                 return;
             }
             self.fallback_rows.clone()
@@ -576,7 +603,25 @@ impl Tracker {
         }
 
         let details = self.details_cache.get(&mid).cloned().unwrap_or_else(|| json!({}));
+        let old_patch = shared.state.lock().unwrap().patch.clone();
         let mut patch = build_patch(&chosen, &summary, &details, now);
+        // En juego el marcador no puede retroceder de forma pasajera (parpadeo
+        // del feed en medio de un gol): se conserva el último marcador vivo.
+        if let Some(old) = old_patch.as_ref() {
+            let same_teams = old.get("home") == patch.get("home") && old.get("away") == patch.get("away");
+            let in_play = |p: &Value| matches!(p.get("status").and_then(|v| v.as_str()), Some("LIVE") | Some("HT") | Some("ET"));
+            if same_teams && in_play(old) && in_play(&patch) {
+                for (old_key, new_key) in [("/score/0", "/score/0"), ("/score/1", "/score/1")] {
+                    let o = old.pointer(old_key).and_then(|v| v.as_i64()).unwrap_or(0);
+                    let n = patch.pointer(new_key).and_then(|v| v.as_i64()).unwrap_or(0);
+                    if o > n {
+                        if let Some(slot) = patch.pointer_mut(new_key) {
+                            *slot = json!(o);
+                        }
+                    }
+                }
+            }
+        }
 
         let events = map_events(
             &summary,
@@ -584,43 +629,64 @@ impl Tracker {
             if shootout { self.pstats_cache.get(&mid) } else { None },
         );
         if let Some(evs) = events {
-            let last_min = evs
+            let prev_events = self.events_cache.get(&mid).cloned().unwrap_or_default();
+            let merged = merge_events(&prev_events, evs);
+            self.events_cache.insert(mid.clone(), merged.clone());
+            let last_min = merged
                 .iter()
                 .filter(|e| e.get("type").and_then(|v| v.as_str()) != Some("shootout"))
                 .filter_map(|e| e.get("min").and_then(|v| v.as_i64()))
                 .max()
                 .unwrap_or(0);
             let current_minute = patch.get("minute").and_then(|v| v.as_i64()).unwrap_or(0);
-            if last_min > current_minute {
-                // El minuto mostrado nunca puede ir por detrás de la última incidencia real.
-                let base = patch
-                    .pointer("/clock/half")
-                    .and_then(|v| v.as_str())
-                    .filter(|s| !s.is_empty())
-                    .unwrap_or("1H")
-                    .to_string();
-                let half = if last_min <= 45 {
+            let current_added = patch.get("added").and_then(|v| v.as_i64()).unwrap_or(0);
+            let base_half = patch
+                .pointer("/clock/half")
+                .and_then(|v| v.as_str())
+                .unwrap_or("1H")
+                .to_string();
+            if last_min > 0 {
+                let half = if matches!(base_half.as_str(), "1H" | "2H" | "ET") {
+                    base_half.as_str()
+                } else if last_min <= 45 && current_minute <= 45 {
                     "1H"
-                } else if base == "ET" {
-                    "ET"
-                } else {
+                } else if last_min <= 90 && current_minute <= 90 {
                     "2H"
+                } else {
+                    "ET"
                 };
-                let running = patch
-                    .pointer("/clock/running")
-                    .cloned()
-                    .unwrap_or_else(|| json!(false));
-                patch["minute"] = json!(last_min);
-                patch["added"] = json!(0);
-                patch["clock"] = json!({
-                    "at": (now * 1000.0) as i64,
-                    "minute": last_min,
-                    "added": 0,
-                    "half": half,
-                    "running": running,
-                });
+                let cap = match half {
+                    "1H" => 45,
+                    "2H" => 90,
+                    _ => 120,
+                };
+                let max_added = if half == "1H" { 10 } else { 20 };
+                // El minuto mostrado nunca pasa del tope del tramo: 46' en la
+                // primera parte se muestra como 45+1', y 91' como 90+1'.
+                let (target_min, target_added) = if last_min > cap {
+                    (cap, (last_min - cap).clamp(0, max_added))
+                } else if last_min > current_minute {
+                    (last_min, 0)
+                } else {
+                    (current_minute, current_added)
+                };
+                if target_min != current_minute || target_added != current_added {
+                    let running = patch
+                        .pointer("/clock/running")
+                        .cloned()
+                        .unwrap_or_else(|| json!(false));
+                    patch["minute"] = json!(target_min);
+                    patch["added"] = json!(target_added);
+                    patch["clock"] = json!({
+                        "at": (now * 1000.0) as i64,
+                        "minute": target_min,
+                        "added": target_added,
+                        "half": half,
+                        "running": running,
+                    });
+                }
             }
-            patch["events"] = Value::Array(evs);
+            patch["events"] = Value::Array(merged);
         }
 
         let stats = map_stats(self.stats_cache.get(&mid).unwrap_or(&empty_obj));
@@ -648,7 +714,6 @@ impl Tracker {
 
         // El reloj de pared del overlay solo cambia cuando cambia el reloj real;
         // así el SSE no reenvía el mismo estado cada segundo.
-        let old_patch = shared.state.lock().unwrap().patch.clone();
         if let Some(old) = old_patch.as_ref() {
             let same_teams = old.get("home") == patch.get("home")
                 && old.get("away") == patch.get("away");

@@ -237,7 +237,7 @@
     return { x: (boxW - w) / 2, y: (boxH - h) / 2, w, h };
   }
   function render3d(drawFace, fit, boxW, boxH, with3d, opt = {}) {
-    const s = opt.scale ?? 2.5;
+    const s = opt.scale ?? 2;
     const pad = opt.pad ?? 14;
     const W = Math.round((boxW + pad * 2) * s);
     const H = Math.round((boxH + pad * 2) * s);
@@ -281,7 +281,8 @@
 
     const deep = shaded(face, fw, fh, 0.78);
     const mid = shaded(face, fw, fh, 0.55);
-    for (let i = depth; i >= 1; i--) {
+    const step = depth > 8 ? 2 : 1;
+    for (let i = depth; i >= 1; i -= step) {
       ctx.drawImage(i > depth * 0.35 ? deep : mid, ox, oy + i);
     }
     ctx.drawImage(tinted(face, fw, fh, opt.lip ?? "#f1e4bd", 0.85), ox, oy + Math.max(1, Math.round(1.2 * s)));
@@ -334,7 +335,7 @@
       (f, fw, fh) => f.drawImage(img, 0, 0, fw, fh),
       equalFit(nw, nh, size, size),
       size, size, true,
-      { minDepth: Math.max(4, Math.round(size * 0.06)), depthK: 0, scale: 3, pad, rim: 1 }
+      { minDepth: Math.max(4, Math.round(size * 0.06)), depthK: 0, scale: 2, pad, rim: 1 }
     );
     c.style.width = (size + pad * 2) + "px";
     c.style.height = (size + pad * 2) + "px";
@@ -348,7 +349,7 @@
     const c = render3d(
       (f, fw, fh) => f.drawImage(img, 0, 0, fw, fh),
       { x: 0, y: 0, w, h }, w, h, true,
-      { minDepth: 4, depthK: 0.05, scale: 2.6, pad, rim: 0.9 }
+      { minDepth: 4, depthK: 0.05, scale: 2, pad, rim: 0.9 }
     );
     c.style.width = Math.round(w + pad * 2) + "px";
     c.style.height = Math.round(h + pad * 2) + "px";
@@ -362,7 +363,7 @@
     const c = render3d(
       (f, fw, fh) => f.drawImage(img, 0, 0, nw, srcH, 0, 0, fw, fh),
       { x: 0, y: 0, w, h }, w, h, true,
-      { minDepth: 4, depthK: 0.05, scale: 2.6, pad, rim: 1.05 }
+      { minDepth: 4, depthK: 0.05, scale: 2, pad, rim: 1.05 }
     );
     c.style.width = Math.round(w + pad * 2) + "px";
     c.style.height = Math.round(h + pad * 2) + "px";
@@ -377,7 +378,7 @@
     const c = render3d(
       (f, fw, fh) => f.drawImage(img, sx, sy, sw, sh, 0, 0, fw, fh),
       { x: 0, y: 0, w, h }, w, h, true,
-      { minDepth: 4, depthK: 0.05, scale: 2.8, pad, rim: 1.05 }
+      { minDepth: 4, depthK: 0.05, scale: 2, pad, rim: 1.05 }
     );
     c.style.width = Math.round(w + pad * 2) + "px";
     c.style.height = Math.round(h + pad * 2) + "px";
@@ -438,7 +439,7 @@
     }, fit, boxW, boxH, true, {
       minDepth: opt.minDepth ?? Math.max(2, Math.round(size * 0.13)),
       depthK: opt.depthK ?? 0.035,
-      scale: opt.scale ?? 3,
+      scale: opt.scale ?? 2,
       pad,
       rim: opt.rim ?? 1,
       shade: opt.shade ?? 0.3
@@ -527,7 +528,7 @@
       jerseyFace(kit),
       { x: 0, y: 2, w: size, h: size * 0.86 },
       size, size, true,
-      { minDepth: 2, depthK: 0, scale: 3, pad, shade: .4, bevel: 1.1, rim: 1.2, dark: 1.2, lip: kit.a, glow: "rgba(255,247,220,.18)" }
+      { minDepth: 2, depthK: 0, scale: 2, pad, shade: .4, bevel: 1.1, rim: 1.2, dark: 1.2, lip: kit.a, glow: "rgba(255,247,220,.18)" }
     );
     c.style.width = (size + pad * 2) + "px";
     c.style.height = (size + pad * 2) + "px";
@@ -552,7 +553,7 @@
     const c = render3d(
       (f, fw, fh) => f.drawImage(img, sx, sy, sw, sh, 0, 0, fw, fh),
       fit, boxW, boxH, true,
-      { minDepth: 2, depthK: 0, scale: 3, pad, shade: .26, bevel: .8, rim: .7, dark: .9, lip: "#f1e4bd", glow: "rgba(255,247,220,.16)" }
+      { minDepth: 2, depthK: 0, scale: 2, pad, shade: .26, bevel: .8, rim: .7, dark: .9, lip: "#f1e4bd", glow: "rgba(255,247,220,.16)" }
     );
     c.style.width = Math.round(boxW + pad * 2) + "px";
     c.style.height = Math.round(boxH + pad * 2) + "px";
@@ -626,13 +627,15 @@
   const qRoundRaw = q.get("round");
   const initRound = qRoundRaw === null ? defaultRound
     : (qRoundRaw.trim() === "" ? null : (parseInt(qRoundRaw, 10) > 0 ? parseInt(qRoundRaw, 10) : null));
+  let addedLock = null;      // tiempo añadido manual: { half, base, activeAt }
   const STATE = {
     comp: compId,
     home: homeId,
     away: awayId,
     score: parseScore(q.get("score"), [2, 1]),
     minute: clamp(parseInt(q.get("min"), 10) || 67, 0, 120),
-    added: clamp(parseInt(q.get("added"), 10) || 0, 0, 20),
+    added: clamp(parseInt(q.get("added"), 10) || 0, 0, 30),
+    addedMax: clamp(parseInt(q.get("addedMax"), 10) || 20, 1, 30),
     pens: parsePens(q.get("pens")),
     round: initRound,
     phase: (q.get("phase") || "").toUpperCase(),
@@ -659,6 +662,11 @@
     COMP_EXTRA.id = STATE.comp;
     COMP_EXTRA.name = q.get("compName").toUpperCase();
     COMP_EXTRA.logo = q.get("compLogo") || "";
+  }
+  if (STATE.added > 0) {
+    const initMax = STATE.minute > 45 ? STATE.addedMax : Math.min(10, STATE.addedMax);
+    STATE.added = Math.min(STATE.added, initMax);
+    addedLock = { half: clockHalfForState(), base: STATE.added, activeAt: null };
   }
   let activeSide = q.get("side") === "away" ? "away" : "home";
   let rotateLeft = STATE.rotate;
@@ -754,15 +762,39 @@
 
   /* ── helpers de partido ─────────────────────────────────── */
   let liveClockTimer = 0;
+  /* Tiempo añadido manual: { half, base, activeAt }. Mientras esté activo en
+     su tramo, el contador suma minutos sobre `base` sin tocar el minuto. */
+  const ADDED_MAX = () => clamp(parseInt(STATE.addedMax, 10) || 20, 1, 30);
+  const halfCap = half => half === "1H" ? 45 : half === "ET" ? 120 : 90;
+  const maxAddedFor = half => half === "1H" ? Math.min(10, ADDED_MAX()) : ADDED_MAX();
+  function clockHalfForState() {
+    const c = STATE.clock;
+    if (c && (c.half === "1H" || c.half === "2H" || c.half === "ET")) return c.half;
+    if (STATE.minute > 90) return "ET";
+    if (STATE.minute > 45 || STATE.status === "FT" || STATE.status === "PEN" || STATE.status === "PENS" || STATE.status === "PENALTIS") return "2H";
+    return "1H";
+  }
+  function addedLockValue(lock) {
+    if (!lock.activeAt) return lock.base;
+    const ticks = Math.max(0, Math.floor((Date.now() - lock.activeAt) / 60000));
+    return clamp(lock.base + ticks, 0, maxAddedFor(lock.half));
+  }
   function liveClockParts() {
     const c = STATE.clock;
     if (!c) return null;
-    if (!c.running) return { minute: c.minute, added: c.added };
-    const extra = Math.max(0, Math.floor((Date.now() - c.at) / 60000));
-    const minute = c.minute + extra;
-    const cap = c.half === "1H" ? 45 : c.half === "2H" ? 90 : 120;
-    if (minute > cap) return { minute: cap, added: Math.min(10, (c.added || 0) + (minute - cap)) };
-    return { minute: Math.min(cap, minute), added: c.added || 0 };
+    const rawHalf = String(c.half || "").toUpperCase();
+    let half = (rawHalf === "1H" || rawHalf === "2H" || rawHalf === "ET") ? rawHalf : "";
+    const baseMinute = clamp(+c.minute || 0, 0, 120);
+    if (!half) half = baseMinute <= 45 ? "1H" : baseMinute <= 90 ? "2H" : "ET";
+    const cap = halfCap(half);
+    const baseAdded = Math.max(0, +c.added || 0);
+    if (!c.running) {
+      return { minute: Math.min(baseMinute, cap), added: clamp(baseAdded, 0, maxAddedFor(half)), half };
+    }
+    const extra = Math.max(0, Math.floor((Date.now() - (+c.at || Date.now())) / 60000));
+    const raw = baseMinute + extra;
+    if (raw <= cap) return { minute: Math.max(0, raw), added: Math.min(baseAdded, maxAddedFor(half)), half };
+    return { minute: cap, added: clamp(baseAdded + (raw - cap), 0, maxAddedFor(half)), half };
   }
   function setText(el, text) {
     if (!el) return false;
@@ -772,22 +804,29 @@
     el.textContent = v;
     return true;
   }
-  function tickLiveClock() {
-    const p = liveClockParts();
-    if (!p) return;
-    if (STATE.status === "PRE" || STATE.status === "FT" || STATE.status === "PEN") return;
-    if (p.minute > STATE.minute) {
-      STATE.minute = p.minute;
-      STATE.added = p.added;
-    } else if (p.minute === STATE.minute && p.added > STATE.added) {
-      STATE.added = p.added;
-    } else {
-      return;
-    }
+  function repaintClock() {
     const label = clockLabel();
     if (setText($("sbMinute"), label)) paintText3d($("sbMinute"), { align: "center", minDepth: 5 });
     setText($("footMinute"), label);
     setText($("sbPeriod"), period());
+  }
+  function tickLiveClock() {
+    const p = liveClockParts();
+    if (!p) return;
+    if (STATE.status === "PRE" || STATE.status === "FT" || STATE.status === "PEN" || STATE.status === "PENS" || STATE.status === "PENALTIS") return;
+    let minute = p.minute, added = p.added;
+    if (addedLock) {
+      if (addedLock.half !== p.half) addedLock = null;
+      else if (p.minute >= halfCap(p.half)) {
+        if (!addedLock.activeAt) addedLock.activeAt = Date.now();
+        minute = halfCap(p.half);
+        added = addedLockValue(addedLock);
+      }
+    }
+    if (minute === STATE.minute && added === STATE.added) return;
+    STATE.minute = minute;
+    STATE.added = added;
+    repaintClock();
   }
   function startLiveClock() {
     if (!liveClockTimer) liveClockTimer = setInterval(tickLiveClock, 1000);
@@ -1477,11 +1516,8 @@
     });
 
     const players = [...xi.querySelectorAll(".pl")];
-    // 1) camiseta de respaldo inmediata (colores del club) → nunca queda el hueco vacío
-    const fallback = await Promise.all(data.starters.map((_, i) => fallbackKit(teamId, i === 0)));
-    if (my !== lineupToken) return;
-    players.forEach((el, i) => el.querySelector(".shirt").replaceChildren(fallback[i]));
-    // 2) si la camiseta DLS carga, sustituye a la de respaldo.
+    // 1) equipación DLS real primero; el respaldo solo se dibuja para quién
+    //    no tenga camiseta DLS (ahorra 11 renders 3D por cada once).
     //    OJO: teamKit() cachea un único canvas; hay que duplicarlo por jugador
     //    o el mismo nodo se mueve de un hueco a otro y solo queda el último.
     const kits = await Promise.all(data.starters.map((_, i) => teamKit(teamId, side, i === 0)));
@@ -1489,6 +1525,13 @@
     players.forEach((el, i) => {
       if (kits[i]) el.querySelector(".shirt").replaceChildren(copyCanvas(kits[i]));
     });
+    if (kits.some(k => !k)) {
+      const missing = await Promise.all(data.starters.map((_, i) => kits[i] ? null : fallbackKit(teamId, i === 0)));
+      if (my !== lineupToken) return;
+      players.forEach((el, i) => {
+        if (!kits[i] && missing[i]) el.querySelector(".shirt").replaceChildren(missing[i]);
+      });
+    }
 
     if (animate && !reduced) {
       panel.classList.remove("swap-out");
@@ -1551,6 +1594,7 @@
   }
 
   /* ── carga inicial ──────────────────────────────────────── */
+  let initialLivePending = false; // el primer render pesado lo hará el primer estado SSE
   function initStatic() {
     const brand = $("brandLogo");
     // Lockup oficial: cresta + wordmark del logo, sin texto duplicado.
@@ -1560,14 +1604,12 @@
       const word = $("brandWord");
       if (word) word.replaceChildren(sliceCanvas(img, 0, 940, 639, 232, 78));
     });
-    renderAll({ home: true, away: true });
-    renderLineup(activeSide);
     resetRotate();
     requestAnimationFrame(drawPitch);
     if (document.fonts?.ready) document.fonts.ready.then(() => {
       drawPitch();
-      renderLineup(activeSide);
-      paintDisplayTexts();
+      paintText3d($("lnName"), { align: "left" });
+      if (!initialLivePending) { renderLineup(activeSide); paintDisplayTexts(); }
     });
     if (window.ResizeObserver) new ResizeObserver(() => drawPitch()).observe($("pitch"));
     setImgCrest($("switchHome"), teamOf(STATE.home), STATE.home);
@@ -1577,10 +1619,31 @@
       btn.addEventListener("click", () => switchTo(btn.dataset.side));
     });
     updateRotate();
+    if (liveMode && /^https?:$/.test(location.protocol)) {
+      // Con backend en marcha, el primer estado SSE pinta el partido real una sola vez.
+      initialLivePending = true;
+      setTimeout(() => {
+        if (!initialLivePending) return;
+        initialLivePending = false;
+        renderAll({ home: true, away: true });
+        renderLineup(activeSide);
+        paintDisplayTexts();
+      }, 600);
+    } else {
+      renderAll({ home: true, away: true });
+      renderLineup(activeSide);
+      paintDisplayTexts();
+    }
+  }
+  function paintInitialLive() {
+    if (!initialLivePending) return false;
+    initialLivePending = false;
+    renderLineup(activeSide);
+    return true;
   }
 
   /* ── API pública y postMessage ──────────────────────────── */
-  function applyPatch(p) {
+  function applyPatch(p, source = "manual") {
     if (!p || typeof p !== "object") return;
     let changed = {};
     const ensureTeam = (id, name, short, src) => {
@@ -1630,12 +1693,26 @@
     if (p.live === false) manualAt = Date.now();
     const leftLive = wasLive && !STATE.live;
     if (leftLive && p.clock === undefined) STATE.clock = null;
+    if (leftLive && p.added === undefined) { addedLock = null; STATE.added = 0; }
     if (changed.home && p.venue === undefined) STATE.venue = (VENUES[STATE.home] || "SEDE POR CONFIRMAR").toUpperCase();
     if (p.score !== undefined) STATE.score = parseScore(p.score, STATE.score);
     if (p.minute !== undefined) STATE.minute = clamp(+p.minute || 0, 0, 120);
-    if (p.added !== undefined) STATE.added = clamp(+p.added || 0, 0, 20);
+    if (p.addedMax !== undefined) STATE.addedMax = clamp(+p.addedMax || 20, 1, 30);
     if (p.clock !== undefined) {
-      STATE.clock = p.clock && typeof p.clock === "object" ? p.clock : null;
+      const nextClock = p.clock && typeof p.clock === "object" ? p.clock : null;
+      const nextHalf = nextClock && nextClock.half;
+      if (addedLock && (nextHalf === "1H" || nextHalf === "2H" || nextHalf === "ET") && addedLock.half !== nextHalf) addedLock = null;
+      STATE.clock = nextClock;
+    }
+    if (p.added !== undefined) {
+      const v = clamp(+p.added || 0, 0, 30);
+      if (source !== "live") {
+        const half = clockHalfForState();
+        STATE.added = clamp(v, 0, maxAddedFor(half));
+        addedLock = STATE.added > 0 ? { half, base: STATE.added, activeAt: null } : null;
+      } else if (!addedLock) {
+        STATE.added = v;
+      }
     }
     if (p.pens !== undefined) STATE.pens = parsePens(p.pens);
     if (p.round !== undefined) {
@@ -1689,7 +1766,8 @@
     let lineupDirty = changed.home || changed.away || !!(p.homeKit || p.kitHome || p.awayKit || p.kitAway);
     if (p.side === "home" || p.side === "away") { activeSide = p.side; lineupDirty = true; }
     renderAll(changed);
-    if (lineupDirty) renderLineup(activeSide);
+    const firstLive = paintInitialLive();
+    if (lineupDirty || firstLive) renderLineup(activeSide);
     if (p.rotate !== undefined) updateRotate();
   }
 
@@ -1738,7 +1816,7 @@
           const at = env && env.at;
           const p = env && env.state ? env.state : env;
           if (at && manualAt && at < manualAt) return; // patch anterior al control manual
-          applyPatch(p);
+          applyPatch(p, "live");
           if (panelBc) panelBc.postMessage({ type: "orejona:pong", state: pongState() });
         } catch (err) { /* dato incompleto */ }
       });
@@ -1761,7 +1839,7 @@
     const pull = async () => {
       try {
         const res = await fetch(apiUrl, { cache: "no-store" });
-        if (res.ok) applyPatch(await res.json());
+        if (res.ok) applyPatch(await res.json(), "live");
       } catch (e) { /* la API puede no estar disponible */ }
     };
     pull();
@@ -1858,12 +1936,14 @@
   clockTimer = setInterval(() => {
     if (!STATE.tick) return;
     if (STATE.live || STATE.clock) return; // el reloj en directo lo gobierna tickLiveClock
-    if (STATE.minute < 90) {
+    const cap = STATE.minute <= 45 ? 45 : 90;
+    if (STATE.minute < cap) {
       STATE.minute++;
-      $("sbMinute").textContent = clockLabel();
-      $("sbPeriod").textContent = period();
-      $("footMinute").textContent = clockLabel();
-      paintText3d($("sbMinute"), { align: "center", minDepth: 5 });
+    } else if (STATE.status === "LIVE" && STATE.added < maxAddedFor(STATE.minute <= 45 ? "1H" : "2H")) {
+      STATE.added++;
+    } else {
+      return;
     }
+    repaintClock();
   }, 60000);
 })();
